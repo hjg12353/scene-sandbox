@@ -31,6 +31,8 @@
 │   ├── plan.py / viewer.py   # 出蓝图 / 出 HTML
 │   ├── scene/                # 查看器模板（template.html / app.js / fly.js）
 │   └── spec.md               # 场景格式说明
+├── skills/               # Agent skill：把 kit 流程固化成可复用指令
+│   └── scene-sandbox/        #   SKILL.md + references/ + recipes/ + 自带 kit
 ├── examples/minimal/     # 套件最小示例（社区中心）
 ├── examples/multifloor/  # 多层示例（3 层小办公楼，演示分层平面图）
 ├── out/                  # 套件生成物（gitignore）
@@ -99,6 +101,15 @@ python kit/plan.py out/site.json -o out/site_plan.png --dims --grid 20
 ```
 
 格式见 [`kit/spec.md`](kit/spec.md)，用法见 [`kit/README.md`](kit/README.md)，自检 `python kit/selftest.py`。
+
+## 给 Agent 用（skill）
+
+`skills/scene-sandbox/` 是一个自包含的 skill（内含 kit、three.js、示例），
+拷到任何能跑 Python 的 Agent 环境即可，按 `SKILL.md` 执行"红线 → 校验 → 蓝图 → 查看器 → GLB"。
+
+```powershell
+python skills/scene-sandbox/sync_kit.py --check   # 检查 skill 里的 kit 是否与仓库一致
+```
 
 ## 查看器操作
 
