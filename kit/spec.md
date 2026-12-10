@@ -89,6 +89,7 @@
 
 | 命令 | 作用 |
 |---|---|
+| `kit/plan.py scene.json` | 多楼层自动出分层平面图 |
 | `kit/plan.py scene.json --floor 2F` | 只画 2F 的区域 |
 | `kit/plan.py scene.json --zmax 3` | 做地面层平面（滤掉高处构件） |
 | `kit/viewer.py scene.json` | 单文件离线查看器 |

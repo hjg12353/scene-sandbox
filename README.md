@@ -32,6 +32,7 @@
 │   ├── scene/                # 查看器模板（template.html / app.js / fly.js）
 │   └── spec.md               # 场景格式说明
 ├── examples/minimal/     # 套件最小示例（社区中心）
+├── examples/multifloor/  # 多层示例（3 层小办公楼，演示分层平面图）
 ├── out/                  # 套件生成物（gitignore）
 ├── buildings/            # 建筑模块 JSON（数据）
 │   ├── mall_20000.json

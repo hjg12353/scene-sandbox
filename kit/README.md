@@ -88,6 +88,8 @@ python kit/validate.py scene.json --strict # 未知 layer 也算错误
 ## 出图选项
 
 ```bash
+python kit/plan.py scene.json                      # 多楼层时自动出“分层平面图”，每层一格
+python kit/plan.py scene.json --sheet              # 强制分层平面图
 python kit/plan.py scene.json --floor 2F           # 只画 2F 的区域/单元/标签
 python kit/plan.py scene.json --floor all          # 各层叠加
 python kit/plan.py scene.json --zmax 3             # 跳过 3m 以上的构件（屋面、树冠）
@@ -95,6 +97,9 @@ python kit/plan.py scene.json --dims               # 总尺寸（宽/深）
 python kit/plan.py scene.json --grid 20            # 20m 网格
 python kit/plan.py scene.json --size 3000x2000     # 画布尺寸
 ```
+
+分层平面图：每层一格，标题带该层名称和面积（区域 + 单元 + 核心筒），每格有自己的比例尺；
+超过 4 层会自动排成多行，最后一行的不足格会居中。
 
 自定义尺寸：在 scene.json 里写 `"dims": [{"a":[0,0],"b":[120,0],"t":"120m"}]`。
 

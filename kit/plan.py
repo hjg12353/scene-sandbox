@@ -25,34 +25,25 @@ C_PLATE = "#eef2e4"
 from scene_io import load, bounds as scene_bounds  # noqa: E402
 
 
-def draw_scene(pl, s, ox=0.0, oy=0.0, floor=None, zmax=None):
-    """画一个场景：区域 → 单元 → 核心筒 → 构件 → 标签。
+def _pz(p):
+    z = p.get("z0", p.get("z"))
+    return z if isinstance(z, (int, float)) else 0.0
 
+
+def draw_scene(pl, s, ox=0.0, oy=0.0, floor=None, zmax=None):
+    """画一个场景。
+
+    顺序（从下到上）：场地/细节构件 → 楼层区域/单元 → 核心筒 → 体量/屋面 → 标签。
     floor: 只画该楼层的区域/单元/核心筒/标签；None 或 "all" 画全部。
-    zmax:  跳过 z0 高于该值的构件（例如做“地面层平面”时滤掉屋面）。
+    zmax:  跳过 z0 高于该值的构件。
     """
     sx, sy = s.get("x", 0), s.get("y", 0)
-    for f in s.get("floors", []):
-        if floor not in (None, "all") and f.get("key") != floor:
-            continue
-        for z in f.get("zones", []):
-            if isinstance(z, (list, tuple)):
-                name, r, c = z[0], z[1], z[2]
-            else:
-                name, r, c = z.get("name"), (z["x0"], z["x1"], z["y0"], z["y1"]), z.get("c")
-            pl.rect_px(*_rect_px(pl, r, sx + ox, sy + oy), fill=c, outline=None)
-        for u in f.get("units", []):
-            pl.rect_px(*_rect_px(pl, (u["x0"], u["x1"], u["y0"], u["y1"]), sx + ox, sy + oy),
-                       fill=u.get("c", "#d8b06a"), outline=None)
-        for c in f.get("cores", []):
-            r = (c[1] if isinstance(c, (list, tuple)) else (c["x0"], c["x1"], c["y0"], c["y1"]))
-            pl.rect_px(*_rect_px(pl, r, sx + ox, sy + oy), fill="#e2dbc9", outline="#c2b394")
+    prims = [p for p in s.get("primitives", [])
+             if not (zmax is not None and _pz(p) > zmax)]
+    lows = sorted([p for p in prims if p.get("layer") in ("site", "detail")], key=_pz)
+    highs = sorted([p for p in prims if p.get("layer") not in ("site", "detail")], key=_pz)
 
-    for p in s.get("primitives", []):
-        if zmax is not None:
-            z0 = p.get("z0", p.get("z"))
-            if isinstance(z0, (int, float)) and z0 > zmax:
-                continue
+    def draw_prim(p):
         t = p.get("t")
         if t == "box":
             edge = "#a8b0b8" if p.get("layer") == "massing" else None
@@ -66,6 +57,30 @@ def draw_scene(pl, s, ox=0.0, oy=0.0, floor=None, zmax=None):
         elif t == "ring":
             pl.circle(p["x"] + sx + ox, p["y"] + sy + oy, (p["r0"] + p["r1"]) / 2,
                       fill=None, outline=p["c"], width=max(1, pl.w(p["r1"] - p["r0"])))
+
+    for p in lows:
+        draw_prim(p)
+
+    for f in s.get("floors", []):
+        if floor not in (None, "all") and f.get("key") != floor:
+            continue
+        fz = float(f.get("z") or 0)
+        for z in f.get("zones", []):
+            if isinstance(z, (list, tuple)):
+                name, r, c = z[0], z[1], z[2]
+            else:
+                name, r, c = z.get("name"), (z["x0"], z["x1"], z["y0"], z["y1"]), z.get("c")
+            pl.rect_px(*_rect_px(pl, r, sx + ox, sy + oy), fill=c, outline=None)
+        for u in f.get("units", []):
+            pl.rect_px(*_rect_px(pl, (u["x0"], u["x1"], u["y0"], u["y1"]), sx + ox, sy + oy),
+                       fill=u.get("c", "#d8b06a"), outline=None)
+        for c in f.get("cores", []):
+            r = c[1] if isinstance(c, (list, tuple)) else (c["x0"], c["x1"], c["y0"], c["y1"])
+            ccol = c[2] if isinstance(c, (list, tuple)) else "#e2dbc9"
+            pl.rect_px(*_rect_px(pl, r, sx + ox, sy + oy), fill=ccol, outline="#c2b394")
+
+    for p in highs:
+        draw_prim(p)
 
     for f in s.get("floors", []):
         if floor not in (None, "all") and f.get("key") != floor:
@@ -84,6 +99,33 @@ def _rect_px(pl, r, ox, oy):
     x0, x1, y0, y1 = r[0] + ox, r[1] + ox, r[2] + oy, r[3] + oy
     a, b = pl.P(x0, y1), pl.P(x1, y0)
     return a[0], a[1], b[0], b[1]
+
+
+def floor_area(s, floor_key):
+    """楼层面积：区域 + 单元 + 核心筒（㎡）。"""
+    total = 0.0
+    for f in s.get("floors", []):
+        if floor_key not in (None, "all") and f.get("key") != floor_key:
+            continue
+        for z in f.get("zones") or []:
+            r = z[1] if isinstance(z, (list, tuple)) else (z.get("x0"), z.get("x1"), z.get("y0"), z.get("y1"))
+            total += max(0.0, r[1] - r[0]) * max(0.0, r[3] - r[2])
+        for u in f.get("units") or []:
+            total += max(0.0, u["x1"] - u["x0"]) * max(0.0, u["y1"] - u["y0"])
+        for c in f.get("cores") or []:
+            if isinstance(c, (list, tuple)):
+                r = c[1]
+            else:
+                r = (c.get("x0"), c.get("x1"), c.get("y0"), c.get("y1"))
+            total += max(0.0, r[1] - r[0]) * max(0.0, r[3] - r[2])
+    return total
+
+
+def nice_scale(m):
+    for v in (5, 10, 20, 25, 50, 100, 200):
+        if v >= m:
+            return v
+    return 200
 
 
 def metrics(data):
@@ -132,6 +174,7 @@ def main():
     ap.add_argument("--floor", default=None, help="只画某层（默认第一层；all=全部叠加）")
     ap.add_argument("--zmax", type=float, default=None, help="跳过 z0 高于该值的构件（米）")
     ap.add_argument("--dims", action="store_true", help="画总尺寸（宽/深）")
+    ap.add_argument("--sheet", action="store_true", help="分层平面图（每层一格）")
     ap.add_argument("--grid", type=float, default=None, help="画网格，间隔（米）")
     args = ap.parse_args()
 
@@ -165,19 +208,55 @@ def main():
                 pl.line([(x0, gy), (x1, gy)], 1, "#e4eaee")
             gy += args.grid
 
-    fl = args.floor
-    if fl is None:
-        for s in data["scenes"]:
-            floors = s.get("floors") or []
-            fl = floors[0].get("key") if floors else "all"
-            break
+    # 楼层列表
+    floors = []
     for s in data["scenes"]:
-        draw_scene(pl, s, floor=fl, zmax=args.zmax)
-    if fl not in (None, "all"):
-        pl.d.text((W - 540, 118), f"平面层：{fl}", font=font(12), fill=SUB, anchor="rm")
+        for f in s.get("floors") or []:
+            k = f.get("key")
+            if k and k not in floors:
+                floors.append(k)
+
+    # 多楼层默认出“分层平面图”，每层一格
+    sheet = args.sheet or (args.floor is None and len(floors) > 1)
+    if sheet and floors:
+        n = len(floors)
+        cols = 2 if n > 1 else 1
+        rows = (n + cols - 1) // cols
+        l, t, r, b = 74, 176, W - 592, H - 86
+        gap = 24
+        cw = (r - l - gap * (cols - 1)) / cols
+        ch = (b - t - gap * (rows - 1)) / rows
+        span_x = max(1.0, x1 - x0)
+        for i, k in enumerate(floors):
+            row, col = divmod(i, cols)
+            in_row = min(cols, n - row * cols)
+            total_w = cols * cw + (cols - 1) * gap
+            row_w = in_row * cw + (in_row - 1) * gap
+            off = (total_w - row_w) / 2 if in_row < cols else 0.0
+            cx = l + col * (cw + gap) + off
+            cy = t + row * (ch + gap)
+            pl.rect_px(cx, cy, cx + cw, cy + ch, fill="#f8faf6", outline="#cfd8d2", width=2)
+            area = sum(floor_area(s, k) for s in data["scenes"])
+            pl.d.text((cx + 18, cy + 24), k, font=font(20), fill=INK, anchor="lm")
+            pl.d.text((cx + 52, cy + 25), f"{area:,.0f} ㎡", font=font(11.5), fill=SUB, anchor="lm")
+            pl.fit(x0 - 6, y0 - 6, x1 + 6, y1 + 6,
+                   (cx + 22, cy + 48, cx + cw - 22, cy + ch - 40))
+            for s in data["scenes"]:
+                draw_scene(pl, s, floor=k, zmax=args.zmax)
+            pl.scalebar(cx + 22, cy + ch - 18, nice_scale(span_x / 4))
+        pl.north(W - 610, H - 96)
+        pl.d.text((W - 540, 112), f"分层平面图 · {n} 层", font=font(12), fill=SUB, anchor="rm")
+    else:
+        fl = args.floor
+        if fl in (None, "all") and floors:
+            fl = floors[0]
+        for s in data["scenes"]:
+            draw_scene(pl, s, floor=fl, zmax=args.zmax)
+        if fl not in (None, "all"):
+            pl.d.text((W - 540, 118), f"平面层：{fl}", font=font(12), fill=SUB, anchor="rm")
 
     # 总尺寸
-    if args.dims:
+    if args.dims and not sheet:
         pl.dim(x0, y0 - 8, x1, y0 - 8, f"{x1 - x0:.0f} m")
         pl.dim(x0 - 8, y0, x0 - 8, y1, f"{y1 - y0:.0f} m")
     for d in (data.get("dims") or []):
@@ -190,8 +269,9 @@ def main():
                 pl.dim(a[0], a[1], b[0], b[1], str(t))
 
     # 比例尺 / 指北针
-    pl.scalebar(90, H - 92, 50)
-    pl.north(W - 620, H - 120)
+    if not sheet:
+        pl.scalebar(90, H - 92, nice_scale((x1 - x0) / 4))
+        pl.north(W - 620, H - 120)
 
     # 面板 + 图例
     rows = metrics(data)
