@@ -54,7 +54,11 @@ def main():
     all_ok &= run([str(KIT / "viewer.py"), "examples/minimal/scene.json",
                    "-o", str(OUT / "minimal.html")], OUT / "minimal.html")
 
-    print("[5] 红线导入")
+    print("[5] GLB 导出")
+    all_ok &= run([str(KIT / "export_glb.py"), "examples/minimal/scene.json",
+                   "-o", str(OUT / "minimal.glb")], OUT / "minimal.glb")
+
+    print("[6] 红线导入")
     src = ROOT / "examples/site/红线示例.geojson"
     if src.exists():
         all_ok &= run([str(KIT / "import_site.py"), str(src), "-o", str(OUT / "redline.json")],

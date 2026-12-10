@@ -87,6 +87,7 @@ python examples/minimal/make_scene.py            # 生成 scene.json
 python kit/validate.py examples/minimal/scene.json   # 校验
 python kit/plan.py   examples/minimal/scene.json -o out/minimal_plan.png
 python kit/viewer.py examples/minimal/scene.json -o out/minimal.html
+python kit/export_glb.py examples/minimal/scene.json -o out/minimal.glb   # 进 Blender/引擎
 ```
 
 有用地红线时可以直接导入：

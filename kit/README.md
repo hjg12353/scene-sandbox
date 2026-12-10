@@ -106,6 +106,20 @@ python kit/selftest.py
 
 校验 → 蓝图 → 查看器 → 红线导入 全流程跑一遍，失败返回码非 0（可接 CI）。
 
+## 导出 GLB
+
+```bash
+python kit/export_glb.py scene.json -o out/scene.glb
+```
+
+- 零额外依赖：只用 numpy + 标准库，直接写 glTF 2.0 二进制
+- 几何按"图层 + 颜色"合并成 primitive，材质自动建（sRGB → 线性）
+- 坐标自动从 Z-up 转 glTF 的 Y-up，Blender / Unreal / Unity / three.js 可直接打开
+- 包含：楼层区域、单元、核心筒、所有 primitives；不包含标签文字
+- 顶点/三角面数会打印出来，便于控制面数
+
+实测：最小示例 1,171 三角面 / 66 KB；2,341 构件的压力场景 50,882 三角面 / 2.6 MB。
+
 ## 图层
 
 `layer` 决定查看器里的开关分组，建议统一用：
