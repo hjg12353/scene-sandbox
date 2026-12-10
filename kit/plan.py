@@ -130,9 +130,14 @@ def main():
 
     data = load(args.scene)
     W, H = (int(x) for x in args.size.lower().split("x"))
-    name = data["scenes"][0].get("name", "场景") if "scenes" in data else "场景"
-    sub = f"{scene_bounds(data)[2] - scene_bounds(data)[0]:.0f} × " \
-          f"{scene_bounds(data)[3] - scene_bounds(data)[1]:.0f} m"
+    multi = len(data["scenes"]) > 1
+    if multi:
+        name = "多场景总图"
+        sub = f"{data['site']['W']:.0f} × {data['site']['H']:.0f} m · {len(data['scenes'])} 个场景"
+    else:
+        name = data["scenes"][0].get("name", "场景")
+        sub = f"{scene_bounds(data)[2] - scene_bounds(data)[0]:.0f} × " \
+              f"{scene_bounds(data)[3] - scene_bounds(data)[1]:.0f} m"
     pl = Plate(W, H, f"{name} · 方案蓝图", sub)
 
     # 图框
