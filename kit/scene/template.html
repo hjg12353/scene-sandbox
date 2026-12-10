@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>场景沙盘 · %%TITLE%%</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif;}
+  #view{position:fixed;inset:0;}
+  #panel{position:fixed;top:14px;left:14px;width:250px;max-height:calc(100% - 28px);overflow:auto;
+    background:rgba(255,255,255,0.95);border-radius:14px;box-shadow:0 8px 28px rgba(30,40,60,.18);
+    padding:12px 14px 14px;font-size:12px;color:#26313d;}
+  #panel h1{font-size:14px;margin:2px 0;color:#1a2634;}
+  #panel .sub{font-size:11px;color:#8795a5;margin-bottom:8px;line-height:1.45;}
+  #panel h3{font-size:12.5px;margin:12px 0 6px;color:#33414f;border-left:3px solid #4c8c3f;padding-left:6px;}
+  .row{display:flex;flex-wrap:wrap;gap:6px;}
+  .row button{padding:4px 9px;border:1px solid #c9d2dc;background:#f7f9fb;border-radius:7px;cursor:pointer;
+    font-size:11.5px;color:#33414f;font-family:inherit;}
+  .row button.on{background:#4c8c3f;border-color:#4c8c3f;color:#fff;}
+  label.ck{display:flex;align-items:center;gap:7px;margin:5px 0;font-size:12px;color:#33414f;cursor:pointer;}
+  #btnReset{width:100%;margin-top:10px;padding:6px 0;border:1px dashed #b9c4cf;border-radius:8px;
+    background:transparent;color:#6b7a8b;font-size:11.5px;cursor:pointer;font-family:inherit;}
+  #hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(24,32,42,0.72);
+    color:#e8eef4;font-size:11.5px;padding:6px 14px;border-radius:8px;white-space:nowrap;}
+  #hint b{color:#ffd27d;font-weight:600;}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="panel">
+  <h1>%%NAME%%</h1>
+  <div class="sub">%%SUBTITLE%%</div>
+  <h3>场景</h3>
+  <div class="row" id="scenes"></div>
+  <h3>楼层</h3>
+  <div class="row" id="floors"></div>
+  <h3>图层</h3>
+  <div id="layers"></div>
+  <label class="ck"><input type="checkbox" id="chkLabels" checked> 标签</label>
+  <h3>视角</h3>
+  <div class="row">
+    <button data-cam="iso">鸟瞰</button>
+    <button data-cam="plan">总平</button>
+    <button data-cam="near">近景</button>
+  </div>
+  <button id="btnReset">重置视角</button>
+  <div class="sub" id="stats" style="margin-top:10px"></div>
+</div>
+<div id="hint">拖拽旋转 · 滚轮缩放 · 右键平移 · 按 <b>F</b> 漫游</div>
+<script>%%THREE%%</script>
+<script>%%ORBIT%%</script>
+<script>window.__SCENE__=%%DATA%%;</script>
+<script>%%APP%%</script>
+<script>%%FLY%%</script>
+</body>
+</html>

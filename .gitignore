@@ -7,3 +7,10 @@ _acl_report/
 *.bak
 .DS_Store
 Thumbs.db
+out/
+__pycache__/
+*.pyc
+_kv*/
+_chrome*/
+out/
+__pycache__/

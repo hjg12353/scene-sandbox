@@ -25,6 +25,14 @@
 │   ├── make_plan_v3.py       # 商城四层平面
 │   ├── make_sport_plan.py    # 体育中心蓝图
 │   └── make_park_plan.py     # 公园 + 广场蓝图
+├── kit/                  # 通用套件：scene.json → 蓝图 + 离线查看器
+│   ├── kit.py                # 几何 + 构件收集器（Mod）
+│   ├── plate.py              # 蓝图版面
+│   ├── plan.py / viewer.py   # 出蓝图 / 出 HTML
+│   ├── scene/                # 查看器模板（template.html / app.js / fly.js）
+│   └── spec.md               # 场景格式说明
+├── examples/minimal/     # 套件最小示例（社区中心）
+├── out/                  # 套件生成物（gitignore）
 ├── buildings/            # 建筑模块 JSON（数据）
 │   ├── mall_20000.json
 │   ├── sports_center.json / sports_center_base.json
@@ -71,6 +79,16 @@ python tools/gen_site.py           # 三栋总图（读上面三个模块）
 | `dist/sports_preview.html` | 体育中心单栋 |
 | `dist/park_preview.html` | 公园 + 活力广场 |
 | `dist/*_base_preview.html` | 体育中心 / 公园的基础模型版本 |
+
+### 只用套件（新场景）
+
+```powershell
+python examples/minimal/make_scene.py            # 生成 scene.json
+python kit/plan.py   examples/minimal/scene.json -o out/minimal_plan.png
+python kit/viewer.py examples/minimal/scene.json -o out/minimal.html
+```
+
+格式见 [`kit/spec.md`](kit/spec.md)，用法见 [`kit/README.md`](kit/README.md)。
 
 ## 查看器操作
 
