@@ -23,6 +23,8 @@
 | `W` / `D` | 是 | 场地宽（x）/ 深（y），米 |
 | `slab` | 否 | 是否自动补一块底板，默认 `true`；纯场地类场景设 `false` |
 | `meta` | 否 | 指标表内容（键值对，直接显示在蓝图右侧） |
+| `labels` | 否 | 场景级标签 `{t,x,y,z,s}`（不依赖楼层，红线之类没有楼层时用） |
+| `dims` | 否 | 手动尺寸 `[{a:[x,y], b:[x,y], t:"120m"}]` |
 | `floors` | 否 | 楼层 / 分区，见下 |
 | `primitives` | 否 | 任意构件，见下 |
 
@@ -90,6 +92,8 @@
 | `kit/plan.py scene.json --floor 2F` | 只画 2F 的区域 |
 | `kit/plan.py scene.json --zmax 3` | 做地面层平面（滤掉高处构件） |
 | `kit/viewer.py scene.json` | 单文件离线查看器 |
+| `kit/import_site.py 红线.geojson` | 用地边界 → scene.json |
+| `kit/selftest.py` | 全流程自检（可接 CI） |
 
 ## 约定
 

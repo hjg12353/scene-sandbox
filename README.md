@@ -89,7 +89,14 @@ python kit/plan.py   examples/minimal/scene.json -o out/minimal_plan.png
 python kit/viewer.py examples/minimal/scene.json -o out/minimal.html
 ```
 
-格式见 [`kit/spec.md`](kit/spec.md)，用法见 [`kit/README.md`](kit/README.md)。
+有用地红线时可以直接导入：
+
+```powershell
+python kit/import_site.py 红线.geojson -o out/site.json --name "某地块"
+python kit/plan.py out/site.json -o out/site_plan.png --dims --grid 20
+```
+
+格式见 [`kit/spec.md`](kit/spec.md)，用法见 [`kit/README.md`](kit/README.md)，自检 `python kit/selftest.py`。
 
 ## 查看器操作
 

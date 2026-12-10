@@ -38,6 +38,19 @@ kit/
 └── spec.md       # 场景格式说明
 ```
 
+## 红线导入
+
+已有用地边界（GeoJSON 或坐标表）时，先把红线变成场景：
+
+```bash
+python kit/import_site.py 红线.geojson -o out/site.json --name "某地块"
+python kit/import_site.py 坐标.json   -o out/site.json      # [[x,y],...] 或 [[lon,lat],...]
+```
+
+- 支持 `FeatureCollection / Feature / Polygon / MultiPolygon`，也支持纯坐标数组
+- 经纬度自动转局部米（等距近似）；`--unit m` 可强制按米
+- 输出带用地面积、周长、红线描边和标签的 `scene.json`，之后在上面加建筑即可
+
 ## 用 Mod 拼场景
 
 ```python
@@ -78,8 +91,20 @@ python kit/validate.py scene.json --strict # 未知 layer 也算错误
 python kit/plan.py scene.json --floor 2F           # 只画 2F 的区域/单元/标签
 python kit/plan.py scene.json --floor all          # 各层叠加
 python kit/plan.py scene.json --zmax 3             # 跳过 3m 以上的构件（屋面、树冠）
+python kit/plan.py scene.json --dims               # 总尺寸（宽/深）
+python kit/plan.py scene.json --grid 20            # 20m 网格
 python kit/plan.py scene.json --size 3000x2000     # 画布尺寸
 ```
+
+自定义尺寸：在 scene.json 里写 `"dims": [{"a":[0,0],"b":[120,0],"t":"120m"}]`。
+
+## 自检
+
+```bash
+python kit/selftest.py
+```
+
+校验 → 蓝图 → 查看器 → 红线导入 全流程跑一遍，失败返回码非 0（可接 CI）。
 
 ## 图层
 

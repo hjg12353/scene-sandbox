@@ -8,6 +8,7 @@
   · 总图：{site:{W,H}, buildings:[{file:"a.json", x,y}, ...]}（相对 site.json 解析）
 """
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -73,6 +74,10 @@ def draw_scene(pl, s, ox=0.0, oy=0.0, floor=None, zmax=None):
             if lb.get("t"):
                 pl.text(lb["x"] + sx + ox, lb["y"] + sy + oy, lb["t"],
                         max(11, int(15 * (lb.get("s", 1.0)))), INK)
+    for lb in s.get("labels", []):
+        if lb.get("t"):
+            pl.text(lb["x"] + sx + ox, lb["y"] + sy + oy, lb["t"],
+                    max(11, int(15 * (lb.get("s", 1.0)))), INK)
 
 
 def _rect_px(pl, r, ox, oy):
@@ -126,6 +131,8 @@ def main():
     ap.add_argument("--size", default="2400x1600", help="画布尺寸，如 2400x1600")
     ap.add_argument("--floor", default=None, help="只画某层（默认第一层；all=全部叠加）")
     ap.add_argument("--zmax", type=float, default=None, help="跳过 z0 高于该值的构件（米）")
+    ap.add_argument("--dims", action="store_true", help="画总尺寸（宽/深）")
+    ap.add_argument("--grid", type=float, default=None, help="画网格，间隔（米）")
     args = ap.parse_args()
 
     data = load(args.scene)
@@ -143,7 +150,20 @@ def main():
     # 图框
     pl.rect_px(48, 150, W - 560, H - 60, fill=C_PLATE, outline="#dde3e8", width=2)
     x0, y0, x1, y1 = scene_bounds(data)
-    pl.fit(x0 - 4, y0 - 4, x1 + 4, y1 + 4, (90, 190, W - 610, H - 110))
+    pl.fit(x0 - 16, y0 - 16, x1 + 16, y1 + 16, (90, 190, W - 610, H - 110))
+
+    # 网格（垫在内容下面）
+    if args.grid:
+        gx = math.floor(x0 / args.grid) * args.grid
+        while gx <= x1 + 0.01:
+            if gx >= x0:
+                pl.line([(gx, y0), (gx, y1)], 1, "#e4eaee")
+            gx += args.grid
+        gy = math.floor(y0 / args.grid) * args.grid
+        while gy <= y1 + 0.01:
+            if gy >= y0:
+                pl.line([(x0, gy), (x1, gy)], 1, "#e4eaee")
+            gy += args.grid
 
     fl = args.floor
     if fl is None:
@@ -155,6 +175,19 @@ def main():
         draw_scene(pl, s, floor=fl, zmax=args.zmax)
     if fl not in (None, "all"):
         pl.d.text((W - 540, 118), f"平面层：{fl}", font=font(12), fill=SUB, anchor="rm")
+
+    # 总尺寸
+    if args.dims:
+        pl.dim(x0, y0 - 8, x1, y0 - 8, f"{x1 - x0:.0f} m")
+        pl.dim(x0 - 8, y0, x0 - 8, y1, f"{y1 - y0:.0f} m")
+    for d in (data.get("dims") or []):
+        if isinstance(d, (list, tuple)) and len(d) == 2:
+            (ax, ay), (bx, by) = d[0], d[1]
+            pl.dim(ax, ay, bx, by, str(d[1] if isinstance(d[1], str) else ""))
+        elif isinstance(d, dict):
+            a, b, t = d.get("a"), d.get("b"), d.get("t", "")
+            if a and b:
+                pl.dim(a[0], a[1], b[0], b[1], str(t))
 
     # 比例尺 / 指北针
     pl.scalebar(90, H - 92, 50)

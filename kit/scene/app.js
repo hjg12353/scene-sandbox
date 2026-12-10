@@ -9,6 +9,12 @@
   var LAYER_NAME = { site: '场地', massing: '体量', detail: '细节', roof: '屋面' };
   var layerKeys = [];
   scenes.forEach(function (s) {
+    (s.labels || []).forEach(function (lb) {
+      var sp = labelSprite(lb.t, lb.x, lb.y, lb.z || 3, lb.s || 1);
+      gLabels.add(sp);
+      s._g.labels.push(sp);
+    });
+
     (s.primitives || []).forEach(function (p) {
       var k = p.layer || 'detail';
       if (layerKeys.indexOf(k) < 0) layerKeys.push(k);
@@ -250,6 +256,12 @@
     });
 
     var pools = {};
+    (s.labels || []).forEach(function (lb) {
+      var sp = labelSprite(lb.t, lb.x, lb.y, lb.z || 3, lb.s || 1);
+      gLabels.add(sp);
+      s._g.labels.push(sp);
+    });
+
     (s.primitives || []).forEach(function (p) {
       var L = p.layer || 'detail';
       if (!s._g.prims[L]) { s._g.prims[L] = new THREE.Group(); G.add(s._g.prims[L]); }
