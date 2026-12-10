@@ -1,0 +1,23 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>体育中心 · 基础模型 / 低模 / 1F / 总平面</title>
+<style>
+  html,body{margin:0;height:100%;background:#e9f1f8;font-family:"Microsoft YaHei",sans-serif;overflow:hidden}
+  .grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;padding:6px;height:100%;box-sizing:border-box}
+  .cell{position:relative;background:#e9f1f8;overflow:hidden;border-radius:5px;box-shadow:0 2px 8px rgba(20,30,45,.10)}
+  iframe{width:100%;height:100%;border:0;background:#e9f1f8}
+  .tag{position:absolute;left:12px;top:12px;background:rgba(20,28,38,.80);color:#fff;font-size:13px;padding:5px 11px;border-radius:6px;z-index:9}
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="cell"><div class="tag">① 基础模型 · 体量 / 跑道 / 四馆 / 看台</div><iframe src="sports_base_preview.html?floor=1F&cam=near&ui=0"></iframe></div>
+  <div class="cell"><div class="tag">② 低模 · 1F 场地与内装</div><iframe src="sports_preview.html?floor=1F&cam=near&ui=0"></iframe></div>
+  <div class="cell"><div class="tag">③ 低模 · 外观 / 屋面</div><iframe src="sports_preview.html?cam=near&ui=0"></iframe></div>
+  <div class="cell"><div class="tag">④ 总平面 · 跑道 8 道 / 足球场 / 四馆</div><iframe src="sports_preview.html?cam=plan&layers=-roof,-wall,-structure,-light&ui=0"></iframe></div>
+</div>
+</body>
+</html>
+

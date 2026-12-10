@@ -1,0 +1,107 @@
+# 沙盘搭建 · 城市综合体三维沙盘
+
+一个**纯离线、单文件、数据驱动**的城市综合体三维沙盘：商业综合体 + 体育中心 + 公园/活力广场，以及一张把三栋放在一起的多建筑总图。
+
+- 全部中文、低模、可读优先
+- 每个 `.html` 都是**单文件**（three.js 已内联），双击即可打开，不需要服务器、不需要联网
+- 建筑是 **JSON 模块**（`buildings/*.json`），新建筑按格式写 JSON 即可接入总图，查看器不用改
+- 生成器是 Python（Anaconda 3.9 + Pillow），蓝图/平面也是脚本画的
+
+## 目录结构
+
+```
+.
+├── tools/                # 生成器：入口脚本 + 模块包
+│   ├── paths.py              # 统一路径（ROOT / DIST / PLANS / BUILD）
+│   ├── viewer_common.py      # 查看器公共脚本：漫游摄像机 + 性能 HUD
+│   ├── gen_mall_v3.py        # 入口：商城 3D
+│   ├── mall/                 #   数据 data.py + 查看器 preview.py/app.js/template.html
+│   ├── gen_sports_center.py  # 入口：体育中心 3D
+│   ├── sports/               #   常量 / 几何 / 场地 / 四馆 / 结构 / 内装 / 模块 / 查看器
+│   ├── gen_park_plaza.py     # 入口：公园 + 广场 3D
+│   ├── park/                 #   常量 / 几何 / 地面 / 公园 / 广场 / 亭子 / 模块 / 查看器
+│   ├── gen_site.py           # 入口：多建筑总图
+│   ├── siteplan/             #   布局 layout.py + 查看器 preview.py/app.js/template.html
+│   ├── make_plan_v3.py       # 商城四层平面
+│   ├── make_sport_plan.py    # 体育中心蓝图
+│   └── make_park_plan.py     # 公园 + 广场蓝图
+├── buildings/            # 建筑模块 JSON（数据）
+│   ├── mall_20000.json
+│   ├── sports_center.json / sports_center_base.json
+│   ├── park_plaza.json / park_plaza_base.json
+│   ├── stadium_demo.json     # 旧体育馆示例（格式参考）
+│   └── site.json             # 总图布局清单
+├── dist/                 # 生成的 HTML（可直接打开的成品）
+├── plans/                # 方案蓝图 PNG（平面/剖面/指标）
+├── shots/                # 验收截图
+├── docs/                 # 文档
+│   ├── 交接文档.md           # 当前状态 / 下一步 / 已知问题
+│   ├── building_schema.md    # 建筑模块 JSON 格式
+│   └── design_review_stage12.md
+├── vendor/               # three.js r128（离线内联用）
+└── legacy/               # 旧版归档（Plotly / 阶段 11，不参与流程）
+```
+
+每个建筑的查看器资源（`app.js`、`template.html`）和 Python 放在同一个包目录里，
+改查看器直接编辑 `.js` / `.html`，可以用 `node --check` 单独检查语法。
+
+## 快速开始
+
+```powershell
+# 只需要 Python 3.9+ 和 Pillow
+cd <repo>
+
+python tools/make_plan_v3.py       # 商城平面
+python tools/gen_mall_v3.py        # 商城 3D
+python tools/make_sport_plan.py    # 体育中心蓝图
+python tools/gen_sports_center.py  # 体育中心 3D
+python tools/make_park_plan.py     # 公园/广场蓝图
+python tools/gen_park_plaza.py     # 公园/广场 3D
+python tools/gen_site.py           # 三栋总图（读上面三个模块）
+```
+
+> 顺序很重要：三个建筑生成器要在 `gen_site.py` 之前跑，否则总图里的模块不会更新。
+
+生成后直接双击打开：
+
+| 文件 | 内容 |
+|---|---|
+| `dist/site_preview.html` | 多建筑总图（商城 + 体育中心 + 公园/广场） |
+| `dist/building_preview.html` | 商城单栋（1F/2F/3F/B1） |
+| `dist/sports_preview.html` | 体育中心单栋 |
+| `dist/park_preview.html` | 公园 + 活力广场 |
+| `dist/*_base_preview.html` | 体育中心 / 公园的基础模型版本 |
+
+## 查看器操作
+
+| 操作 | 说明 |
+|---|---|
+| 左键拖拽 / 滚轮 / 右键 | 环绕：旋转 / 缩放 / 平移 |
+| **F** 或右下角按钮 | 漫游：`WASD` 移动、`Q/E` 升降、`Shift` 加速、左键拖动转头、滚轮调速 |
+| 右下角 HUD | 模式、速度、坐标、FPS、draw call |
+| 面板 | 建筑 / 楼层 / 图层开关，阴影开关 |
+| `导入建筑 JSON` | 把 `buildings/*.json` 拖进总图 |
+
+## 数据格式
+
+见 [`docs/building_schema.md`](docs/building_schema.md)：`primitive` 支持 `box` / `poly` / `cyl` / `ring`，楼层支持 `autoSlab`、`slabRects`、`facades`，构件可带 `layer`（图层）与 `fl`（楼层）。
+
+## 规模
+
+| 部分 | 规模 |
+|---|---|
+| 总图 | 740×520m，三栋建筑 |
+| 商城 | 占地 20,000㎡，地上 3 层 + B1，733 店铺/车位 |
+| 体育中心 | 240×160m，400m 八道跑道 + 105×68 足球场，四馆 |
+| 公园 + 广场 | 660×260m（14.7ha），9 亭 + 5 廊架 + 滑板场 + 舞台 |
+| 性能 | 总图约 680 draw call（实例化合批后），软件渲染 ~9s 首屏 |
+
+## 说明
+
+- 目前是**低模、数据驱动**的可视化沙盘，不承载 BIM/IFC 精度；真实模型可另加 glTF 加载。
+- 所有尺寸为方案控制尺寸，施工图阶段需复核。
+- 没有运行时依赖：打开 HTML 不联网、不起服务。
+
+## License
+
+待定（开源前确定）。

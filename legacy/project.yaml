@@ -1,0 +1,408 @@
+project:
+  name: commercial_complex_20000
+  grid:
+    bay: 8400          # mm
+    nx: 17
+    ny: 17
+    origin: [0, 0]     # 西南角
+  floors:
+    B1: -4500          # 标高 mm（示意，可调）
+    1F: 0
+    2F: 4500
+    3F: 9000
+    roof: 13500
+
+# ============ 结构骨架（阶段4/5 3D 口径固化） ============
+structure:
+  column: "600x600"        # mm，结构柱截面（18×18=324根，贯通 B1~屋面）
+  grid: "8400x8400"        # mm，柱网（与 project.grid.bay 一致）
+  slab_thickness: 150
+
+vertical_anchors:          # 阶段8：垂直贯通校验锚点（m）
+  freight_elevator: {center_m: [36.0, 126.0], size_m: [3.0, 3.0]}   # 货梯：B1卸货区⇄2F后厨 y=15跨      # mm，楼板厚（B1 -4.5 / 1F 0 / 2F 4.5 / 3F 9 / 屋面 13.5）
+
+# ============ 场地出入口（阶段4 3D 坐标交底，单位 m） ============
+site_entries:
+  - id: se_south_main
+    name: 南主入口
+    edge: south
+    rect_m: {x: [64.8, 78.0], y: [-6.0, 0.0], z: [0.0, 6.0]}
+    grid_bay: {x: [7.71, 9.29], y: [-0.71, 0.0]}
+    note: "红色体块；正对中庭/扶梯，客用主入口"
+  - id: se_north_truck
+    name: 北侧货车出入口及回车场
+    edge: north
+    yard_rect_m: {x: [4.0, 92.0], y: [142.8, 158.0]}
+    lane_rect_m: {x: [30.0, 40.0], y: [124.0, 142.8]}   # 下坡引入段，至 B1 卸货平台
+    truck_turn_radius: 12000
+    note: "橙色线框；与客流场地层零交叉"
+  - id: se_garage_ramp
+    name: 地下车库坡道口
+    edge: east
+    rect_m: {x: [142.8, 150.4], y: [56.0, 66.0]}
+    slope_m: {east_end: -0.2, west_end: -4.5}
+    note: "灰色斜坡楔体；外接场地道路，内接 B1 停车区"
+
+# ============ B1（维持原方案不变） ============
+floor_B1:
+  total_area_target: 4000
+  zones:
+    - id: b1_parking_A
+      type: parking
+      grid_span: {x: [0, 9], y: [0, 8]}     # 9×8=72格 → 5079㎡ 名义
+      nominal_area: 5079
+      fire_compartment: B1-FC-01            # 由 fire_zone_cuts 切分为 01A/01B/01C
+      note: "沿x向切成3个≤2000㎡分区（见 fire_zone_cuts），切分线不进入北侧后勤带"
+    - id: b1_parking_B
+      type: parking
+      grid_span: {x: [9, 17], y: [0, 8]}    # 8×8=64格 → 4516㎡ 名义
+      nominal_area: 4516
+      fire_compartment: B1-FC-02            # 由 fire_zone_cuts 切分为 02A/02B/02C
+    - id: b1_loading_dock
+      type: loading
+      grid_span: {x: [0, 10], y: [13, 17]}  # 北侧 10×4=40格
+      nominal_area: 2822
+      clear_height: 3600
+      dock_depth: [3000, 4000]              # 进深 3–4m
+      dock_height: [800, 1350]
+      truck_turn_radius: 12000              # 需与北侧道路/回车场衔接
+      fire_compartment: B1-FC-03            # 由 fire_zone_cuts 切分为 03A/03B
+    - id: b1_cold_storage
+      type: cold_storage
+      grid_span: {x: [10, 17], y: [13, 17]} # 北侧东段 7×4=28格
+      nominal_area: 1976
+      live_load_min: 10.0                   # kN/㎡；冷库实际按工艺可更高
+      fire_compartment: B1-FC-04
+      note: "冷库楼面活荷载规范值常达15–20kN/㎡，10为下限，需结构专业复核"
+    - id: b1_equipment
+      type: mechanical
+      grid_span: {x: [0, 6], y: [8, 13]}
+      nominal_area: 2117
+      fire_compartment: B1-FC-05            # 由 fire_zone_cuts 切分为 05A/05B
+    - id: b1_back_corridor
+      type: circulation_back
+      remaining: true
+  ramp:
+    id: b1_vehicle_ramp
+    width_double_lane: 5500                  # mm，双车道
+    width_single_lane: 3000                  # mm，单车道
+    entry_count: 2                           # 停车数>100辆的地下库，首层/地下一层至室外出口≥2个
+    note: "坡道位置需与首层出入口和北侧货流分离；汽车坡道不得作为人员疏散出口"
+
+# ============ 1F（目标 8000㎡ → 网格 7902.7㎡，-1.2%） ============
+floor_1F:
+  total_area_target: 8000
+  zones:
+    - id: f1_supermarket
+      type: supermarket_sales
+      grid_span: {x: [0, 10], y: [10, 17]}   # 10×7=70格 → 4939.2㎡（目标5000，-1.2%）
+      nominal_area: 4939
+      area_target: 5000
+      clear_height_min: 5300                 # 你文档 5.3–5.5m，取 5300 为下限
+      live_load: [5.0, 7.0]
+      egress_density: 0.60
+      main_aisle_width: [4500, 5000]
+      fire_compartment: 1F-FC-01            # 由 fire_zone_cuts 切分为 01A/01B
+      note: "卖场含店内库房（后场）；与目标5000最接近的整数跨矩形"
+      # 卖场内部子分区（阶段7深化：十字主通道 4.5m；y 自南(10)向北(17)；x 自西(0)向东(10)）
+      sub_zones:
+        - {id: sm_entry_front, name: 入口前区, grid_span: {x: [0, 4.73], y: [10.0, 10.9]}}
+        - {id: sm_cashier, name: 收银区, grid_span: {x: [5.27, 10.0], y: [10.0, 10.9]}, note: "约300㎡，紧邻中庭/主入口"}
+        - {id: sm_aisle_ns_s, name: 内部主通道(南北段), grid_span: {x: [4.73, 5.27], y: [10.0, 12.93]}}
+        - {id: sm_shelves_sw, name: 常规货架区, grid_span: {x: [0, 4.73], y: [10.9, 12.93]}}
+        - {id: sm_shelves_se, name: 常规货架区, grid_span: {x: [5.27, 10.0], y: [10.9, 12.93]}}
+        - {id: sm_aisle_ew, name: 内部主通道(东西段), grid_span: {x: [0, 10.0], y: [12.93, 13.47]}, note: "跨防火切分线(x=5)处设甲级防火门"}
+        - {id: sm_shelves_nw, name: 常规货架区, grid_span: {x: [0, 4.73], y: [13.47, 15.2]}}
+        - {id: sm_shelves_ne, name: 常规货架区, grid_span: {x: [5.27, 10.0], y: [13.47, 15.2]}}
+        - {id: sm_aisle_ns_n, name: 内部主通道(南北段), grid_span: {x: [4.73, 5.27], y: [13.47, 15.2]}}
+        - {id: sm_fresh_cold, name: 生鲜冷链区, grid_span: {x: [0, 7.5], y: [15.2, 17.0]}, live_load_min: 7.0, note: "约1000㎡；靠北侧后勤补货口（load 7.0）"}
+        - {id: sm_backroom, name: 店内库房, grid_span: {x: [7.5, 10.0], y: [15.2, 17.0]}, note: "贴货梯竖井"}
+    - id: f1_tenant_shops
+      type: retail_small
+      grid_span: {x: [0, 7], y: [0, 3]}      # 7×3=21格 → 1481.8㎡（目标1500，-1.2%）
+      nominal_area: 1482
+      area_target: 1500
+      live_load: 3.5
+      frontage_priority: true
+      module_width: [3800, 5000]             # 小铺面宽优先，可切分
+      fire_compartment: 1F-FC-02
+    - id: f1_atrium
+      type: atrium_circulation
+      grid_span: {x: [6, 13], y: [7, 10]}    # 7×3=21格 → 1481.8㎡（目标1500，-1.2%）
+      nominal_area: 1482
+      area_target: 1500
+      fire_compartment: 1F-FC-03
+      note: "中庭挑空+公共通道，紧贴超市南侧（y=10边）组织客流出入口"
+    - id: f1_circulation
+      type: circulation
+      remaining: true
+  egress:
+    total_required_width: 19500              # mm，5000㎡×0.60人/㎡×0.65m/百人
+    provided_total_width: 20000              # 10部×2000
+    stairs:
+      - {id: st_nw, pos: "NW", serves: [B1,1F,2F,3F], width: 2000}
+      - {id: st_n,  pos: "N_mid", serves: [B1,1F,2F,3F], width: 2000}
+      - {id: st_ne, pos: "NE", serves: [B1,1F,2F,3F], width: 2000}
+      - {id: st_w,  pos: "W_mid", serves: [B1,1F,2F,3F], width: 2000}
+      - {id: st_e,  pos: "E_mid", serves: [B1,1F,2F,3F], width: 2000}
+      - {id: st_sw, pos: "SW", serves: [B1,1F,2F,3F], width: 2000}
+      - {id: st_s,  pos: "S_mid", serves: [B1,1F,2F,3F], width: 2000}
+      - {id: st_se, pos: "SE", serves: [B1,1F,2F,3F], width: 2000}
+      - {id: st_s2, pos: "S_mid_2", serves: [1F,2F,3F], width: 2000}
+      - {id: st_n2, pos: "N_mid_2", serves: [B1,1F,2F,3F], width: 2000}
+  freight_elevators:
+    - {id: fe_3t, capacity: 3t, door_width: 1800, serves: [B1,1F]}
+    - {id: fe_2t, capacity: 2t, door_width: 1800, serves: [B1,1F,2F,3F]}
+  passenger_elevators:
+    - {id: pe_1, capacity: 1000kg/13人, serves: [B1,1F,2F,3F], accessible: true}
+    - {id: pe_2, capacity: 1000kg/13人, serves: [B1,1F,2F,3F]}
+
+# ============ 2F（目标 5000㎡ → 网格 4939.2㎡，-1.2%） ============
+floor_2F:
+  total_area_target: 5000
+  zones:
+    - id: f2_dining_north
+      type: dining
+      grid_span: {x: [0, 6], y: [10, 17]}    # 6×7=42格 → 2963.5㎡（目标3000，-1.2%）
+      nominal_area: 2964
+      area_target: 3000
+      live_load: [6.0, 8.0]
+      kitchen_exhaust_ach: 40                # 次/h
+      make_up_air_ratio: 0.80
+      grease_exhaust: true
+      occupancy_density: 0.50                # 人/㎡（沙盘示意口径）
+      fire_compartment: 2F-FC-01            # 2963.5≤4000，不再需要切分
+      note: "北侧+西侧两面外墙，排烟井具备北/西双面布置条件"
+      # 餐饮内部子分区（阶段7：后厨约40%北侧 / 就餐约60%南侧）
+      sub_zones:
+        - {id: dn_kitchen, name: 后厨区, grid_span: {x: [0, 6.0], y: [14.0, 17.0]}, note: "北侧贴排烟井/卸货；工艺约43%"}
+        - {id: dn_dining, name: 就餐区, grid_span: {x: [0, 6.0], y: [10.0, 14.0]}, note: "南侧近中庭/扶梯客流；约57%"}
+    - id: f2_retail_service
+      type: retail_service
+      grid_span: {x: [6, 13], y: [13, 17]}   # 7×4=28格 → 1975.7㎡（目标2000，-1.2%）
+      nominal_area: 1976
+      area_target: 2000
+      live_load: 3.5
+      occupancy_density: 0.35                # 人/㎡（沙盘示意口径）
+      fire_compartment: 2F-FC-02
+    - id: f2_circulation
+      type: circulation
+      remaining: true
+  exhaust_shaft:
+    kitchen_area_m2: 720                     # 餐饮区2963.5㎡ × 约24.3% 工艺占比（沿用初版口径）
+    total_capacity_m3h: 129600               # 720㎡×4.5m×40次/h
+    make_up_capacity_m3h: 103680             # 80%补风
+    min_section_area_total_m2: 3.6           # 风速≤10m/s
+    shafts:                                  # Q1已解：北侧2.2 + 西侧1.8（含约10%余量）
+      - {facade: 北侧外墙, area_m2: 2.2}
+      - {facade: 西侧外墙, area_m2: 1.8}
+    status: resolved_Q1
+  egress:
+    required_width_approx: 16300             # 2F约2174人×0.75/100≈16.3m（密度示意口径）
+    note: "由1F贯通的10部楼梯覆盖，2F不单独增设；需校验餐饮区至最近楼梯距离"
+
+# ============ 3F（阶段11.1 强制 L 型：目标约 6500㎡，切掉约 13845㎡） ============
+# 主动线：中庭南缘（扶梯到达）→ 西侧长条（健身/阅读）→ 北侧（影院/电竞）
+# 楼板强制 L 型：x[0,84] y[50.4,142.8] 的西北 L；东南角整块切开作 2F 大屋顶（+9000）
+floor_3F:
+  total_area_target: 6500
+  slab_outline_note: "强制 L 型外轮廓 (0,50.4)-(84,50.4)-(84,117.6)-(67.2,117.6)-(67.2,142.8)-(0,142.8)；中庭 x[50.4,84] y[58.8,84] 切缺口；3F 实体板约 6547㎡，切掉约 13845㎡作 2F 屋顶 +9000（厚 0.2m，1.2m 女儿墙）"
+  zones:
+    - id: f3_fitness
+      type: fitness
+      grid_span: {x: [0, 4], y: [6, 7.5]}    # 4×1.5=6格 → 423.4㎡；动线中段、中庭西翼南
+      nominal_area: 423
+      live_load: 4.0
+      occupancy_density: 0.20
+      fire_compartment: 3F-FC-03A
+    - id: f3_reading_kids
+      type: reading_lounge
+      grid_span: {x: [0, 4], y: [7.5, 9.5]}  # 4×2=8格 → 564.5㎡；动线中段、中庭西缘
+      nominal_area: 564
+      live_load: 3.5
+      occupancy_density: 0.50
+      noise_sensitivity: high
+      buffer_to_esports_min: 6000
+      fire_compartment: 3F-FC-03B
+      note: "与电竞北翼东端相隔中庭北侧走道+影院，水平间距>6m"
+    - id: f3_cinema
+      type: cinema
+      grid_span: {x: [6, 10], y: [10, 14]}   # 4×4=16格 → 1129.0㎡；L 型东段，动线末端
+      nominal_area: 1129
+      live_load: 5.0
+      occupancy_density: 0.70
+      independent_egress_required: true
+      fire_compartment: 3F-FC-cinema
+    - id: f3_esports
+      type: entertainment_esports
+      grid_span: {x: [0, 3], y: [10, 14]}    # 3×4=12格 → 846.7㎡；西侧长条北端=动线末端
+      nominal_area: 847
+      live_load: 5.0
+      occupancy_density: 0.50
+      fire_use: entertainment
+      independent_fire_compartment: true
+      hall_max_area: 200
+      separation_wall_fire_rating: 3.00
+      separation_slab_fire_rating: 1.50
+      independent_egress: true
+      power_demand_kw: 120
+      fire_compartment: 3F-FC-esports
+      halls:
+        - {id: h01, grid_span: {x: [0, 3], y: [10, 10.8]}, fire_compartment: 3F-FC-esports}
+        - {id: h02, grid_span: {x: [0, 3], y: [10.8, 11.6]}, fire_compartment: 3F-FC-esports}
+        - {id: h03, grid_span: {x: [0, 3], y: [11.6, 12.4]}, fire_compartment: 3F-FC-esports}
+        - {id: h04, grid_span: {x: [0, 3], y: [12.4, 13.2]}, fire_compartment: 3F-FC-esports}
+        - {id: h05, grid_span: {x: [0, 3], y: [13.2, 14.0]}, fire_compartment: 3F-FC-esports}
+    - id: f3_circulation
+      type: circulation
+      remaining: true
+  egress:
+    required_width_approx: 11900             # 3F合计约1583人×0.75m/百人≈11.87m，取11900
+    esports_independent_width: 3200          # Q2已解：424人×0.75/100=3.18m → 取3200mm
+    esports_egress_option: independent_recommended  # 合用方案宽度增量0，但违背独立疏散口径
+
+# ============ 竖向关联 ============
+vertical_load_paths:
+  - id: vpath_north_heavy
+    columns: north_backbone
+    rule: continuous_heavy_column_alignment
+    note: "卸货→冷库/仓储（B1）→超市库房（1F 卖场内）→餐饮厨房（2F）→屋面设备，上下柱网对齐，不与轻载区交错"
+  - id: vpath_esports_cooling
+    columns: f3_esports_grid
+    rule: independent_equipment_platform
+    note: "电竞冷却平台可设于屋面或南侧独立平台，避开住宅方向"
+
+# ============ 防火分区切分（网格对齐 + 面积达标 + 流线保护） ============
+# 硬性约束：
+#  1) 切分线沿 8.4m 柱网整数跨（本文件为整数格坐标；仅 halls 厅室隔墙允许非整数线）
+#  2) 地上单区 ≤4000㎡，地下单区 ≤2000㎡
+#  3) 切分不混合/不切断北侧后勤流线（卸货/冷库/设备）与南侧客用流线（店铺/中庭/餐饮）
+fire_zone_cuts:
+  - parent_zone: b1_parking_A       # 72格=5080.3㎡ → 3区（沿x向切，全部位于停车带 y[0,8]，不进后勤带）
+    compartments:
+      - {id: B1-FC-01A, grid_span: {x: [0, 3], y: [0, 8]}}    # 24格 1693.4㎡
+      - {id: B1-FC-01B, grid_span: {x: [3, 6], y: [0, 8]}}    # 24格 1693.4㎡
+      - {id: B1-FC-01C, grid_span: {x: [6, 9], y: [0, 8]}}    # 24格 1693.4㎡
+  - parent_zone: b1_parking_B       # 64格=4515.8㎡ → 3区
+    compartments:
+      - {id: B1-FC-02A, grid_span: {x: [9, 12], y: [0, 8]}}   # 24格 1693.4㎡
+      - {id: B1-FC-02B, grid_span: {x: [12, 15], y: [0, 8]}}  # 24格 1693.4㎡
+      - {id: B1-FC-02C, grid_span: {x: [15, 17], y: [0, 8]}}  # 16格 1129.0㎡
+  - parent_zone: b1_loading_dock    # 40格=2822.4㎡ → 2区（沿x=5竖切；两半均保有北侧装卸面与南侧仓库衔接面）
+    compartments:
+      - {id: B1-FC-03A, grid_span: {x: [0, 5], y: [13, 17]}}  # 20格 1411.2㎡
+      - {id: B1-FC-03B, grid_span: {x: [5, 10], y: [13, 17]}} # 20格 1411.2㎡
+  - parent_zone: b1_equipment       # 30格=2116.8㎡ → 2区
+    compartments:
+      - {id: B1-FC-05A, grid_span: {x: [0, 3], y: [8, 13]}}   # 15格 1058.4㎡
+      - {id: B1-FC-05B, grid_span: {x: [3, 6], y: [8, 13]}}   # 15格 1058.4㎡
+  - parent_zone: f1_supermarket     # 70格=4939.2㎡ → 2区（沿x=5竖切；两区均有独立补货门，南侧中庭客流出入口保留）
+    compartments:
+      - {id: 1F-FC-01A, grid_span: {x: [0, 5], y: [10, 17]}}  # 35格 2469.6㎡
+      - {id: 1F-FC-01B, grid_span: {x: [5, 10], y: [10, 17]}} # 35格 2469.6㎡
+  # 2F 餐饮 2963.5㎡、3F 各业态均 ≤4000㎡，无需切分
+
+# ============ 场地与楼层流线（阶段4 3D 口径固化，单位 m） ============
+# 同层交叉核验规则：货流/客流/车流在场地层与 B1 层均不相交（阶段4 已 PASS）
+flow_paths:
+  - id: fp_passenger
+    name: 客流流线
+    color: "#1e88e5"
+    route: "南主入口 → 中庭 → 扶梯/客梯 → 1F超市前场 / 2F / 3F 前场"
+    corridors_m:
+      - {level: 0.08, rect: {x: [66, 76], y: [-12, 58.8]}}            # 入口→中庭
+      - {level: 0.08, rect: {x: [66, 76], y: [58.8, 84]}}             # 中庭
+      - {level: 0.08, rect: {x: [66, 76], y: [84, 105]}}              # 1F 超市前场（止于货流带前）
+      - {level: 4.58, rect: {x: [30, 76], y: [84, 88]}}               # 2F 前场
+      - {level: 9.08, rect: {x: [74.0, 80.0], y: [58.8, 68.0]}}       # 3F 扶梯到达平台
+      - {level: 9.08, rect: {x: [50.4, 84.0], y: [50.4, 58.8]}}       # 3F 南侧主动线（扶梯落地）
+      - {level: 9.08, rect: {x: [33.6, 50.4], y: [50.4, 117.6]}}      # 3F 西侧长条主动线（健身/阅读/电竞）
+      - {level: 9.08, rect: {x: [0.0, 67.2], y: [117.6, 142.8]}}      # 3F 北段主动线（影院）
+      - {level: "0.08→13.42", rect: {x: [66, 76], y: [70, 72]}}       # 竖向扶梯/电梯井
+  - id: fp_goods
+    name: 货流流线
+    color: "#f57c00"
+    route: "北侧场地 → 下坡引入 → B1卸货平台 → 货梯 → 2F后场"
+    corridors_m:
+      - {level: 0.08, rect: {x: [8, 84], y: [142.8, 155]}}            # 货车场
+      - {level: "0.08→-4.42", rect: {x: [30, 40], y: [124, 142.8]}}   # 下坡段
+      - {level: -4.42, rect: {x: [30, 40], y: [110, 124]}}            # B1 卸货带
+      - {level: "-4.42→9.0", rect: {x: [34.9, 37.1], y: [112, 115]}}  # 货梯竖井
+  - id: fp_vehicle
+    name: 车流流线
+    color: "#757575"
+    route: "场地外部 → 东侧坡道口 → B1停车区"
+    corridors_m:
+      - {level: 0.08, rect: {x: [150.4, 160], y: [56, 66]}}           # 场地引入
+      - {level: -4.42, rect: {x: [95, 142.8], y: [56, 66]}}           # B1 入库
+  - id: fp_crossing_check
+    rule: freight_passenger_no_cross_same_level
+    result: PASS
+    detail: "场地层 客/货 y区间[-12,105] vs [142.8,155] 不交；客/车 x区间[66,76] vs [142.8,160] 不交；B1层 货/车 x区间[30,40] vs [95,142.8] 不交"
+
+# ============ 核心筒与配套空间（阶段6植入；小房间，细线切分，非独立防火分区） ============
+core_rooms:
+  # ---- 卫生间：1F/2F 上下对位，紧邻中庭西缘（每层约106㎡，目标80–120）----
+  - {id: wc_1f_male,       floor: 1F, kind: toilet, name: 男卫,          grid_span: {x: [5.0, 6.0], y: [7.0, 7.5]}, host_zone: f1_circulation}
+  - {id: wc_1f_female,     floor: 1F, kind: toilet, name: 女卫,          grid_span: {x: [5.0, 6.0], y: [7.5, 8.0]}, host_zone: f1_circulation}
+  - {id: wc_1f_accessible, floor: 1F, kind: toilet, name: 无障碍卫生间,   grid_span: {x: [5.0, 6.0], y: [8.0, 8.5]}, host_zone: f1_circulation}
+  - {id: wc_2f_male,       floor: 2F, kind: toilet, name: 男卫,          grid_span: {x: [5.0, 6.0], y: [7.0, 7.5]}, host_zone: f2_circulation}
+  - {id: wc_2f_female,     floor: 2F, kind: toilet, name: 女卫,          grid_span: {x: [5.0, 6.0], y: [7.5, 8.0]}, host_zone: f2_circulation}
+  - {id: wc_2f_accessible, floor: 2F, kind: toilet, name: 无障碍卫生间,   grid_span: {x: [5.0, 6.0], y: [8.0, 8.5]}, host_zone: f2_circulation}
+  # ---- 管井：Q1 排烟井贴北/西外墙；强弱电/水暖井贴中庭核心（1F→屋面竖井）----
+  - {id: sh_2f_exhaust_north, floor: 2F, kind: shaft, name: 排烟井-北, grid_span: {x: [5.10, 5.28], y: [16.82, 17.0]}, host_zone: f2_dining_north, area_m2_net: 2.2, note: "Q1落位：贴北外墙，2F→屋面"}
+  - {id: sh_2f_exhaust_west,  floor: 2F, kind: shaft, name: 排烟井-西, grid_span: {x: [0.0, 0.16], y: [12.2, 12.36]},  host_zone: f2_dining_north, area_m2_net: 1.8, note: "Q1落位：贴西外墙，2F→屋面；y向移至12.2跨避开轴线柱"}
+  - {id: sh_1f_power, floor: 1F, kind: shaft, name: 强电井, grid_span: {x: [5.0, 5.5], y: [8.5, 9.0]}, host_zone: f1_circulation, note: "1F→屋面"}
+  - {id: sh_1f_weak,  floor: 1F, kind: shaft, name: 弱电井, grid_span: {x: [5.5, 6.0], y: [8.5, 9.0]}, host_zone: f1_circulation, note: "1F→屋面"}
+  - {id: sh_1f_water, floor: 1F, kind: shaft, name: 水暖井, grid_span: {x: [5.0, 5.5], y: [9.0, 9.5]}, host_zone: f1_circulation, note: "1F→屋面"}
+  # ---- 电竞独立疏散楼梯（Q2：净宽3.2m，3F→1F）+ 1F 疏散通道（直通东侧室外）----
+  - id: st_esports
+    floor: 3F
+    kind: stair
+    name: 电竞独立疏散楼梯
+    grid_span: {x: [10.62, 11.0], y: [10.0, 11.0]}
+    width_mm: 3200
+    serves: [1F, 2F, 3F]
+    discharge: east_outdoor
+    host_zone: f3_circulation
+    note: "位于3F电竞区东边界；封闭楼梯间（隔墙按项目口径），直下1F经疏散通道出东侧外墙"
+  - id: p_1f_esports_exit
+    floor: 1F
+    kind: exit_corridor
+    name: 电竞疏散通道(1F)
+    grid_span: {x: [11.0, 17.0], y: [10.0, 11.0]}
+    host_zones: [f1_supermarket, f1_circulation]
+    note: "楼梯1F落地点→东侧外墙出口；深化时收窄净宽并设防火分隔，不得穿越卖场经营区"
+
+# ============ 合规约束摘要（供 AI 写校验规则） ============
+compliance_checks_seed:
+  - id: check_fire_compartment_retail_above_ground
+    rule: "地上商店营业厅防火分区 ≤ 4000㎡（设自喷+自报+不燃装修时）"
+    applies_to: [1F-FC-01, 1F-FC-02, 2F-FC-01, 2F-FC-02, 3F-FC-cinema]
+  - id: check_supermarket_clear_height
+    rule: "超市卖场净高 ≥ 5300mm"
+    applies_to: [f1_supermarket]
+  - id: check_supermarket_live_load
+    rule: "超市卖场活荷载 ≥ 5.0 kN/㎡"
+    applies_to: [f1_supermarket]
+  - id: check_egress_width_1f
+    rule: "1F 疏散总净宽 ≥ 19500mm"
+    applies_to: [floor_1F.egress]
+  - id: check_kitchen_exhaust
+    rule: "餐饮厨房排烟换气次数 ≥ 40次/h，补风 ≥ 排烟量80%"
+    applies_to: [f2_dining_north]
+  - id: check_esports_independent_compartment
+    rule: "电竞区独立防火分区；厅室面积 ≤200㎡；隔墙耐火极限 ≥3.00h（按项目口径）"
+    applies_to: [f3_esports]
+  - id: check_esports_hall_area
+    rule: "歌舞娱乐放映游艺场所厅、室建筑面积 ≤200㎡"
+    applies_to: [f3_esports]
+  - id: check_cold_storage_load
+    rule: "冷库/仓储活荷载 ≥10 kN/㎡（下限）"
+    applies_to: [b1_cold_storage]
+  - id: check_b1_parking_compartment
+    rule: "地下汽车库防火分区 ≤2000㎡（设自动灭火时）"
+    applies_to: [B1-FC-01, B1-FC-02]
+  - id: check_vehicle_ramp_width
+    rule: "双车道坡道净宽 ≥5500mm，单车道 ≥3000mm；停车>100辆时室外出口≥2个"
+    applies_to: [b1_vehicle_ramp]

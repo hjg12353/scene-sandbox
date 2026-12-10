@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多建筑总图 · 商城 + 体育中心</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif;}
+  #view{position:fixed;inset:0;}
+  #panel{position:fixed;top:14px;left:14px;width:250px;max-height:calc(100% - 28px);overflow:auto;
+    background:rgba(255,255,255,0.95);border-radius:14px;box-shadow:0 8px 28px rgba(30,40,60,.18);
+    padding:12px 14px 14px;font-size:12px;color:#26313d;backdrop-filter:blur(6px);}
+  #panel h1{font-size:14px;margin:2px 0 2px;color:#1a2634;}
+  #panel .sub{font-size:11px;color:#8795a5;margin-bottom:8px;line-height:1.4;}
+  #panel h3{font-size:12.5px;margin:12px 0 6px;color:#33414f;border-left:3px solid #7e57c2;padding-left:6px;}
+  .row{display:flex;flex-wrap:wrap;gap:6px;}
+  .row button{padding:5px 9px;border:1px solid #c9d2dc;background:#f7f9fb;border-radius:7px;cursor:pointer;
+    font-size:12px;color:#33414f;font-family:inherit;}
+  .row button:hover{background:#eef2f7;}
+  .row button.on{background:#7e57c2;border-color:#7e57c2;color:#fff;}
+  label.ck{display:flex;align-items:center;gap:7px;margin:6px 0;font-size:12px;color:#33414f;cursor:pointer;}
+  #btnReset{width:100%;margin-top:8px;padding:6px 0;border:1px dashed #b9c4cf;border-radius:8px;
+    background:transparent;color:#6b7a8b;font-size:11.5px;cursor:pointer;font-family:inherit;}
+  #btnReset:hover{background:#f2f5f8;}
+  .imp{margin-top:8px;border:1px dashed #c9d2dc;border-radius:8px;padding:7px 8px;background:#fbfcfd;}
+  .imp label{display:block;font-size:11px;color:#5b6b7b;margin-bottom:4px;}
+  .imp input{width:100%;font-size:10.5px;}
+  .legend{margin-top:10px;border-top:1px dashed #d8dfe6;padding-top:8px;display:grid;
+    grid-template-columns:1fr 1fr;gap:4px 6px;font-size:10.5px;color:#4a5a6a;}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;}
+  #hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(24,32,42,.72);
+    color:#e8eef4;font-size:11.5px;padding:6px 14px;border-radius:8px;white-space:nowrap;}
+  #hint b{color:#ffd27d;font-weight:600;}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="panel">
+  <h1>多建筑总图</h1>
+  <div class="sub">740×520m 场地｜商城 + 体育中心 + 公园/广场同场显示<br>JSON 建筑可导入，无需改查看器</div>
+  <h3>建筑</h3>
+  <div class="row" id="bldgs"></div>
+  <h3>楼层</h3>
+  <div class="row" id="floors"></div>
+  <h3>图层</h3>
+  <label class="ck"><input type="checkbox" id="chkLabels" checked> 区域标签</label>
+  <label class="ck"><input type="checkbox" id="chkCols"> 结构柱</label>
+  <label class="ck"><input type="checkbox" id="chkSite" checked> 场地/道路</label>
+  <label class="ck"><input type="checkbox" id="chkShadow"> 阴影（较吃显卡）</label>
+  <div class="imp">
+    <label>导入建筑 JSON（同一建筑格式）</label>
+    <input type="file" id="inp" accept=".json,application/json">
+  </div>
+  <button id="btnReset">重置视角</button>
+  <div class="legend">
+    <span><i style="background:#d9a441"></i>超市</span><span><i style="background:#e8c07a"></i>零售</span>
+    <span><i style="background:#d97b5a"></i>餐饮</span><span><i style="background:#6b5b95"></i>影院</span>
+    <span><i style="background:#4f6d86"></i>电竞</span><span><i style="background:#7fb069"></i>健身/球场</span>
+    <span><i style="background:#c5a3d9"></i>阅读</span><span><i style="background:#c96b4a"></i>跑道</span>
+    <span><i style="background:#b9c4d0"></i>看台</span><span><i style="background:#4b5a63"></i>核心筒</span>
+  </div>
+</div>
+<div id="hint">拖拽旋转 · 滚轮缩放 · 右键平移 · 选择 <b>建筑/楼层</b> 或导入 JSON</div>
+<script>%%THREE%%</script>
+<script>%%ORBIT%%</script>
+<script>window.__SITE__=%%DATA%%;</script>
+<script>%%APP%%</script>
+<script>%%FLY%%</script>
+</body>
+</html>
