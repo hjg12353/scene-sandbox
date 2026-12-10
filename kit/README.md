@@ -13,10 +13,13 @@
 # 1) 生成一个最小示例
 python examples/minimal/make_scene.py
 
-# 2) 出蓝图
+# 2) 先校验（写错了会指出具体字段）
+python kit/validate.py examples/minimal/scene.json
+
+# 3) 出蓝图（--floor 选层，--zmax 做“地面层平面”）
 python kit/plan.py examples/minimal/scene.json -o out/minimal_plan.png
 
-# 3) 出查看器（单文件，离线）
+# 4) 出查看器（单文件，离线）
 python kit/viewer.py examples/minimal/scene.json -o out/minimal.html
 ```
 
@@ -58,6 +61,26 @@ m.path([(38, 44), (38, 20), (78, 20)], 3.0, "#e9dcc4", "site")  # 道路
 
 几何工具：`q / rect_pts / rr / circ / blob / ring_pts / arc_band / ribbon`。
 
+## 校验
+
+```bash
+python kit/validate.py scene.json          # 有错返回码 1，可直接进 CI
+python kit/validate.py scene.json --strict # 未知 layer 也算错误
+```
+
+会检查：尺寸是否为数字且为正、矩形是否退化、颜色是否为 `#RRGGBB`、多边形是否 ≥3 点、
+楼层名是否重复、`site.json` 引用的文件是否存在。报错带路径，例如
+`primitives[12].x1: 缺少或不是数字`。
+
+## 出图选项
+
+```bash
+python kit/plan.py scene.json --floor 2F           # 只画 2F 的区域/单元/标签
+python kit/plan.py scene.json --floor all          # 各层叠加
+python kit/plan.py scene.json --zmax 3             # 跳过 3m 以上的构件（屋面、树冠）
+python kit/plan.py scene.json --size 3000x2000     # 画布尺寸
+```
+
 ## 图层
 
 `layer` 决定查看器里的开关分组，建议统一用：
@@ -76,8 +99,19 @@ m.path([(38, 44), (38, 20), (78, 20)], 3.0, "#e9dcc4", "site")  # 道路
 - `tools/` 是**案例层**：商城 / 体育中心 / 公园广场的具体实现
 - 案例可以不用 kit（历史代码），新场景建议直接用 kit
 
+## 性能
+
+查看器内置实例化合批（盒子 / 圆柱按材质分组）：
+
+| 场景 | 构件数 | draw call |
+|---|---|---|
+| 最小示例 | 37 | 23 |
+| 压力测试（30×24 街区 + 300 棵树） | 2,341 | **6** |
+
+带 `op`（透明）或 `fl`（楼层标记）的构件不走合批，仍单独绘制。
+
 ## 已知边界
 
 - 查看器目前是低模、数据驱动；真实 BIM 需另加 glTF/IFC 加载
-- 单文件 HTML 约 650 KB（three.js 内联），场景越大 JSON 越大
-- 大场景（几千构件）建议参考 `tools/siteplan/app.js` 里的实例化合批
+- 单文件 HTML 约 650–880 KB（three.js 内联），场景越大 JSON 越大
+- 蓝图是示意性平面，不做尺寸标注链和施工图级详图

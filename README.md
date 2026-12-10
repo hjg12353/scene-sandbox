@@ -84,6 +84,7 @@ python tools/gen_site.py           # 三栋总图（读上面三个模块）
 
 ```powershell
 python examples/minimal/make_scene.py            # 生成 scene.json
+python kit/validate.py examples/minimal/scene.json   # 校验
 python kit/plan.py   examples/minimal/scene.json -o out/minimal_plan.png
 python kit/viewer.py examples/minimal/scene.json -o out/minimal.html
 ```

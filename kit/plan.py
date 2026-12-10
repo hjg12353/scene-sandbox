@@ -24,10 +24,16 @@ C_PLATE = "#eef2e4"
 from scene_io import load, bounds as scene_bounds  # noqa: E402
 
 
-def draw_scene(pl, s, ox=0.0, oy=0.0):
-    """画一个场景：区域 → 单元 → 核心筒 → 构件 → 标签。"""
+def draw_scene(pl, s, ox=0.0, oy=0.0, floor=None, zmax=None):
+    """画一个场景：区域 → 单元 → 核心筒 → 构件 → 标签。
+
+    floor: 只画该楼层的区域/单元/核心筒/标签；None 或 "all" 画全部。
+    zmax:  跳过 z0 高于该值的构件（例如做“地面层平面”时滤掉屋面）。
+    """
     sx, sy = s.get("x", 0), s.get("y", 0)
     for f in s.get("floors", []):
+        if floor not in (None, "all") and f.get("key") != floor:
+            continue
         for z in f.get("zones", []):
             if isinstance(z, (list, tuple)):
                 name, r, c = z[0], z[1], z[2]
@@ -42,6 +48,10 @@ def draw_scene(pl, s, ox=0.0, oy=0.0):
             pl.rect_px(*_rect_px(pl, r, sx + ox, sy + oy), fill="#e2dbc9", outline="#c2b394")
 
     for p in s.get("primitives", []):
+        if zmax is not None:
+            z0 = p.get("z0", p.get("z"))
+            if isinstance(z0, (int, float)) and z0 > zmax:
+                continue
         t = p.get("t")
         if t == "box":
             edge = "#a8b0b8" if p.get("layer") == "massing" else None
@@ -57,6 +67,8 @@ def draw_scene(pl, s, ox=0.0, oy=0.0):
                       fill=None, outline=p["c"], width=max(1, pl.w(p["r1"] - p["r0"])))
 
     for f in s.get("floors", []):
+        if floor not in (None, "all") and f.get("key") != floor:
+            continue
         for lb in f.get("labels", []):
             if lb.get("t"):
                 pl.text(lb["x"] + sx + ox, lb["y"] + sy + oy, lb["t"],
@@ -112,6 +124,8 @@ def main():
     ap.add_argument("scene", help="scene.json 或 site.json")
     ap.add_argument("-o", "--out", default=None, help="输出 PNG（默认 out/<id>_plan.png）")
     ap.add_argument("--size", default="2400x1600", help="画布尺寸，如 2400x1600")
+    ap.add_argument("--floor", default=None, help="只画某层（默认第一层；all=全部叠加）")
+    ap.add_argument("--zmax", type=float, default=None, help="跳过 z0 高于该值的构件（米）")
     args = ap.parse_args()
 
     data = load(args.scene)
@@ -126,11 +140,16 @@ def main():
     x0, y0, x1, y1 = scene_bounds(data)
     pl.fit(x0 - 4, y0 - 4, x1 + 4, y1 + 4, (90, 190, W - 610, H - 110))
 
-    if "scenes" in data:
+    fl = args.floor
+    if fl is None:
         for s in data["scenes"]:
-            draw_scene(pl, s)
-    else:
-        draw_scene(pl, data["scenes"][0])
+            floors = s.get("floors") or []
+            fl = floors[0].get("key") if floors else "all"
+            break
+    for s in data["scenes"]:
+        draw_scene(pl, s, floor=fl, zmax=args.zmax)
+    if fl not in (None, "all"):
+        pl.d.text((W - 540, 118), f"平面层：{fl}", font=font(12), fill=SUB, anchor="rm")
 
     # 比例尺 / 指北针
     pl.scalebar(90, H - 92, 50)

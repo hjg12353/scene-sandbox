@@ -78,6 +78,19 @@
 - `x / y` 是场景在总图里的左下角偏移
 - 也可以不写 `site`，按各场景范围自动算
 
+## 校验
+
+`python kit/validate.py scene.json` 会检查上面所有字段；错误信息带路径，
+例如 `floors[0].zones[0].rect: 矩形退化`。
+
+## 出图与查看
+
+| 命令 | 作用 |
+|---|---|
+| `kit/plan.py scene.json --floor 2F` | 只画 2F 的区域 |
+| `kit/plan.py scene.json --zmax 3` | 做地面层平面（滤掉高处构件） |
+| `kit/viewer.py scene.json` | 单文件离线查看器 |
+
 ## 约定
 
 - 一个 `scene.json` 只描述一个场景；多个场景用 `site.json` 聚合

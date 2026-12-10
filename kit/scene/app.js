@@ -98,6 +98,47 @@
     return m;
   }
 
+  /* ---------------------------------------------------------- 实例化 */
+  function poolNew() { return {}; }
+  function poolBox(c, mat, x0, x1, y0, y1, z0, z1) {
+    var k = mat.uuid;
+    if (!c[k]) c[k] = { mat: mat, kind: 'box', list: [] };
+    c[k].list.push([x0, x1, y0, y1, z0, z1]);
+  }
+  function poolCyl(c, mat, seg, x, y, r, z0, z1) {
+    var k = mat.uuid + '_' + seg;
+    if (!c[k]) c[k] = { mat: mat, kind: 'cyl', seg: seg, list: [] };
+    c[k].list.push([x, y, r, z0, z1]);
+  }
+  function flushPool(c, group) {
+    var m4 = new THREE.Matrix4();
+    Object.keys(c).forEach(function (k) {
+      var e = c[k], n = e.list.length;
+      if (!n) return;
+      var im;
+      if (e.kind === 'box') {
+        im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), e.mat, n);
+        e.list.forEach(function (r, i) {
+          m4.makeScale(r[1] - r[0], r[3] - r[2], r[5] - r[4]);
+          m4.setPosition((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, (r[4] + r[5]) / 2);
+          im.setMatrixAt(i, m4);
+        });
+      } else {
+        im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, e.seg), e.mat, n);
+        e.list.forEach(function (r, i) {
+          m4.makeRotationX(Math.PI / 2);
+          m4.scale(new THREE.Vector3(r[2], r[4] - r[3], r[2]));
+          m4.setPosition(r[0], r[1], (r[3] + r[4]) / 2);
+          im.setMatrixAt(i, m4);
+        });
+      }
+      im.instanceMatrix.needsUpdate = true;
+      im.castShadow = true;
+      im.receiveShadow = true;
+      group.add(im);
+    });
+  }
+
   function polyMesh(p) {
     var o = p.outer || [];
     if (o.length < 3) return null;
@@ -186,10 +227,14 @@
         var m = box(r[0], r[1], r[2], r[3], (f.z || 0) + 0.01, (f.z || 0) + 0.07, flat(colorOf(z), 0.92), true);
         if (m) g.add(m);
       });
-      (f.units || []).forEach(function (u) {
-        var m = box(u.x0, u.x1, u.y0, u.y1, (f.z || 0) + 0.08, (f.z || 0) + 0.12, flat(u.c || '#d8b06a', 0.95), true);
-        if (m) g.add(m);
-      });
+      if ((f.units || []).length) {
+        var up = poolNew();
+        (f.units || []).forEach(function (u) {
+          poolBox(up, flat(u.c || '#d8b06a', 0.95), u.x0, u.x1, u.y0, u.y1,
+                  (f.z || 0) + 0.08, (f.z || 0) + 0.12);
+        });
+        flushPool(up, g);
+      }
       (f.cores || []).forEach(function (c) {
         var r = rectOf(c);
         var m = box(r[0], r[1], r[2], r[3], f.z || 0, (f.z || 0) + 4.0, std('#4b5a63'));
@@ -204,16 +249,26 @@
       });
     });
 
+    var pools = {};
     (s.primitives || []).forEach(function (p) {
       var L = p.layer || 'detail';
       if (!s._g.prims[L]) { s._g.prims[L] = new THREE.Group(); G.add(s._g.prims[L]); }
+      if (!pools[L]) pools[L] = { box: poolNew(), cyl: poolNew() };
       var m = null;
       if (p.t === 'box') {
+        if (p.op === undefined && !p.fl) {
+          poolBox(pools[L].box, std(p.c, 0.9), p.x0, p.x1, p.y0, p.y1, p.z0, p.z1);
+          return;
+        }
         m = box(p.x0, p.x1, p.y0, p.y1, p.z0, p.z1,
           p.op !== undefined ? flat(p.c, p.op) : std(p.c, 0.9), p.op !== undefined);
       } else if (p.t === 'poly') {
         m = polyMesh(p);
       } else if (p.t === 'cyl') {
+        if (p.op === undefined && !p.fl) {
+          poolCyl(pools[L].cyl, std(p.c, 0.85), p.seg || 18, p.x, p.y, p.r, p.z0, p.z1);
+          return;
+        }
         m = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.z1 - p.z0, p.seg || 18),
           p.op !== undefined ? flat(p.c, p.op) : std(p.c, 0.85));
         m.rotation.x = Math.PI / 2;
@@ -229,6 +284,10 @@
         if (p.op === undefined && p.t !== 'poly') { m.castShadow = true; m.receiveShadow = true; }
         s._g.prims[L].add(m);
       }
+    });
+    Object.keys(pools).forEach(function (L) {
+      flushPool(pools[L].box, s._g.prims[L]);
+      flushPool(pools[L].cyl, s._g.prims[L]);
     });
   }
   scenes.forEach(buildScene);
