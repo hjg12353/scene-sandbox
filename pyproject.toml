@@ -21,6 +21,7 @@ scene-import = "scene_kit.cli:import_site"
 
 [tool.setuptools]
 packages = ["scene_kit"]
+license-files = ["LICENSE"]
 package-dir = { scene_kit = "kit" }
 
 [tool.setuptools.package-data]

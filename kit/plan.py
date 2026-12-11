@@ -14,7 +14,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plate import Plate, INK, SUB, MUTED, font  # noqa: E402
+try:  # 包内
+    from .plate import Plate, INK, SUB, MUTED, font
+except ImportError:  # 直接运行脚本
+    from plate import Plate, INK, SUB, MUTED, font
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -23,8 +26,14 @@ DIST = ROOT / "dist"
 C_PLATE = "#eef2e4"
 
 
-from paths import out_dir  # noqa: E402
-from scene_io import load, bounds as scene_bounds  # noqa: E402
+try:  # 包内
+    from .paths import out_dir
+except ImportError:  # 直接运行脚本
+    from paths import out_dir
+try:  # 包内
+    from .scene_io import load, bounds as scene_bounds
+except ImportError:  # 直接运行脚本
+    from scene_io import load, bounds as scene_bounds
 
 
 def _pz(p):

@@ -15,3 +15,5 @@ jobs:
       - run: pip install pillow numpy
       - run: python kit/selftest.py
       - run: python tests/run.py
+      # 生成物必须与提交物逐字节一致（确定性是核心卖点）
+      - run: git diff --exit-code -- dist buildings

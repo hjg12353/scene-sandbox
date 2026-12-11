@@ -16,7 +16,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from scene_io import _resolve  # noqa: E402
+try:  # 包内
+    from .scene_io import _resolve
+except ImportError:  # 直接运行脚本
+    from scene_io import _resolve
 
 KNOWN_LAYERS = {"site", "massing", "roof", "detail", "label"}
 KNOWN_TYPES = {"box", "poly", "cyl", "ring"}

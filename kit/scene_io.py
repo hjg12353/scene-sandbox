@@ -10,7 +10,10 @@
 import json
 from pathlib import Path
 
-from normalize import to_kit, normalize_site
+try:  # 包内
+    from .normalize import to_kit, normalize_site
+except ImportError:  # 直接运行脚本
+    from normalize import to_kit, normalize_site
 
 
 def _resolve(base, rel):
