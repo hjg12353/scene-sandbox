@@ -25,12 +25,17 @@ scene-import 红线.geojson -o out/site.json
 ## 安装（给 Agent 用）
 
 ```bash
+# DeepSeek Harness（项目级；用户级换成 ~/.dsh/skills/）
+mkdir -p .dsh/skills && cp -r skills/scene-sandbox .dsh/skills/
+
 # Claude Code（项目级；用户级换成 ~/.claude/skills/）
 cp -r skills/scene-sandbox .claude/skills/
 
 # Cursor
 cp -r skills/scene-sandbox .cursor/skills/
 ```
+
+DSH 里放好目录即被识别（已实测：本仓库 `.dsh/skills/scene-sandbox` 出现在技能目录，无需打包）。
 
 然后对 Agent 说：「先跑 `python kit/doctor.py`，再按 `SKILL.md` 做一个 <你的场景>」。
 当前版本 **0.4.0**，变更见 [`CHANGELOG.md`](CHANGELOG.md)。

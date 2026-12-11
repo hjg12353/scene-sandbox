@@ -1,5 +1,12 @@
 ﻿# CHANGELOG
 
+## 0.4.1 — 2026-12-12
+
+- 去掉 `kit/__init__.py` 对 `sys.path` 的全局注入，改用相对导入（直接运行脚本时回退）
+- CI 增加"重新生成后与提交物逐字节一致"断言
+- 验证 DSH 的 skill 目录加载：`.dsh/skills/scene-sandbox` 即被识别，无需 bundle
+- `pyproject.toml` 补 `license-files`
+
 ## 0.4.0 — 2026-12-12
 
 - 打包：`pip install .` 安装为 `scene-kit`，提供 `scene-doctor / scene-validate / scene-plan / scene-viewer / scene-glb / scene-import` 六个命令
