@@ -17,7 +17,10 @@
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:  # pragma: no cover
+    raise SystemExit("[FAIL] 缺少 Pillow：pip install pillow")
 
 FONT_CANDIDATES = [
     r"C:\Windows\Fonts\msyh.ttc",

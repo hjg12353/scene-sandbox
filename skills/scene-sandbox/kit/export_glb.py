@@ -15,7 +15,10 @@ import struct
 import sys
 from pathlib import Path
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover
+    raise SystemExit("[FAIL] 缺少 numpy：pip install numpy")
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
