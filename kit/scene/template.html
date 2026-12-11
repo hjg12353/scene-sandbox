@@ -50,6 +50,7 @@
 <script>%%THREE%%</script>
 <script>%%ORBIT%%</script>
 <script>window.__SCENE__=%%DATA%%;</script>
+<script>window.addEventListener("error",function(e){var d=document.getElementById("stats");if(d)d.textContent="运行错误："+e.message;});</script>
 <script>%%APP%%</script>
 <script>%%FLY%%</script>
 </body>

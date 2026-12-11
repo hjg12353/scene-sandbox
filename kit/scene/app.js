@@ -9,12 +9,6 @@
   var LAYER_NAME = { site: '场地', massing: '体量', detail: '细节', roof: '屋面' };
   var layerKeys = [];
   scenes.forEach(function (s) {
-    (s.labels || []).forEach(function (lb) {
-      var sp = labelSprite(lb.t, lb.x, lb.y, lb.z || 3, lb.s || 1);
-      gLabels.add(sp);
-      s._g.labels.push(sp);
-    });
-
     (s.primitives || []).forEach(function (p) {
       var k = p.layer || 'detail';
       if (layerKeys.indexOf(k) < 0) layerKeys.push(k);
@@ -106,14 +100,14 @@
 
   /* ---------------------------------------------------------- 实例化 */
   function poolNew() { return {}; }
-  function poolBox(c, mat, x0, x1, y0, y1, z0, z1) {
-    var k = mat.uuid;
-    if (!c[k]) c[k] = { mat: mat, kind: 'box', list: [] };
+  function poolBox(c, mat, fl, x0, x1, y0, y1, z0, z1) {
+    var k = mat.uuid + '|' + (fl || '');
+    if (!c[k]) c[k] = { mat: mat, kind: 'box', fl: fl, list: [] };
     c[k].list.push([x0, x1, y0, y1, z0, z1]);
   }
-  function poolCyl(c, mat, seg, x, y, r, z0, z1) {
-    var k = mat.uuid + '_' + seg;
-    if (!c[k]) c[k] = { mat: mat, kind: 'cyl', seg: seg, list: [] };
+  function poolCyl(c, mat, seg, fl, x, y, r, z0, z1) {
+    var k = mat.uuid + '_' + seg + '|' + (fl || '');
+    if (!c[k]) c[k] = { mat: mat, kind: 'cyl', seg: seg, fl: fl, list: [] };
     c[k].list.push([x, y, r, z0, z1]);
   }
   function flushPool(c, group) {
@@ -141,6 +135,7 @@
       im.instanceMatrix.needsUpdate = true;
       im.castShadow = true;
       im.receiveShadow = true;
+      im.userData.fl = e.fl;
       group.add(im);
     });
   }
@@ -228,15 +223,18 @@
         var sm = box(0, s.W || site.W, 0, s.D || site.H, (f.z || 0) - 0.2, f.z || 0, std('#c7c9cb'));
         if (sm) g.add(sm);
       }
-      (f.zones || []).forEach(function (z) {
-        var r = rectOf(z);
-        var m = box(r[0], r[1], r[2], r[3], (f.z || 0) + 0.01, (f.z || 0) + 0.07, flat(colorOf(z), 0.92), true);
-        if (m) g.add(m);
-      });
+      if ((f.zones || []).length) {
+        var zp = poolNew();
+        (f.zones || []).forEach(function (z) {
+          var r = rectOf(z);
+          poolBox(zp, flat(colorOf(z), 0.92), null, r[0], r[1], r[2], r[3], (f.z || 0) + 0.01, (f.z || 0) + 0.07);
+        });
+        flushPool(zp, g);
+      }
       if ((f.units || []).length) {
         var up = poolNew();
         (f.units || []).forEach(function (u) {
-          poolBox(up, flat(u.c || '#d8b06a', 0.95), u.x0, u.x1, u.y0, u.y1,
+          poolBox(up, flat(u.c || '#d8b06a', 0.95), null, u.x0, u.x1, u.y0, u.y1,
                   (f.z || 0) + 0.08, (f.z || 0) + 0.12);
         });
         flushPool(up, g);
@@ -268,19 +266,24 @@
       if (!pools[L]) pools[L] = { box: poolNew(), cyl: poolNew() };
       var m = null;
       if (p.t === 'box') {
-        if (p.op === undefined && !p.fl) {
-          poolBox(pools[L].box, std(p.c, 0.9), p.x0, p.x1, p.y0, p.y1, p.z0, p.z1);
+        if (p.op === undefined) {
+          poolBox(pools[L].box, std(p.c, 0.9), p.fl, p.x0, p.x1, p.y0, p.y1, p.z0, p.z1);
           return;
         }
+        poolBox(pools[L].box, flat(p.c, p.op), p.fl, p.x0, p.x1, p.y0, p.y1, p.z0, p.z1);
+        return;
+        /* 不透明之外的 box 也走合批 */
         m = box(p.x0, p.x1, p.y0, p.y1, p.z0, p.z1,
           p.op !== undefined ? flat(p.c, p.op) : std(p.c, 0.9), p.op !== undefined);
       } else if (p.t === 'poly') {
         m = polyMesh(p);
       } else if (p.t === 'cyl') {
-        if (p.op === undefined && !p.fl) {
-          poolCyl(pools[L].cyl, std(p.c, 0.85), p.seg || 18, p.x, p.y, p.r, p.z0, p.z1);
+        if (p.op === undefined) {
+          poolCyl(pools[L].cyl, std(p.c, 0.85), p.seg || 18, p.fl, p.x, p.y, p.r, p.z0, p.z1);
           return;
         }
+        poolCyl(pools[L].cyl, flat(p.c, p.op), p.seg || 18, p.fl, p.x, p.y, p.r, p.z0, p.z1);
+        return;
         m = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.z1 - p.z0, p.seg || 18),
           p.op !== undefined ? flat(p.c, p.op) : std(p.c, 0.85));
         m.rotation.x = Math.PI / 2;
