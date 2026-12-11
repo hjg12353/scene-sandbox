@@ -52,10 +52,11 @@ def draw_scene(pl, s, ox=0.0, oy=0.0, floor=None, zmax=None):
                        fill=p["c"], outline=edge)
         elif t == "poly":
             pts = [(x + sx + ox, y + sy + oy) for x, y in p["outer"]]
-            pl.poly(pts, fill=p["c"], outline=None)
-            for hole in p.get("holes") or []:
-                hp = [(x + sx + ox, y + sy + oy) for x, y in hole]
-                pl.poly(hp, fill=C_PLATE, outline=None)
+            holes = [[(x + sx + ox, y + sy + oy) for x, y in h] for h in p.get("holes") or []]
+            if holes:
+                pl.poly_holes(pts, holes, p["c"])
+            else:
+                pl.poly(pts, fill=p["c"], outline=None)
         elif t == "cyl":
             pl.circle(p["x"] + sx + ox, p["y"] + sy + oy, p["r"], fill=p["c"], outline=None)
         elif t == "ring":
@@ -153,7 +154,13 @@ def metrics(data):
     return rows
 
 
-LAYER_CN = {"site": "场地", "massing": "体量", "roof": "屋面", "detail": "细节", "label": "标注"}
+LAYER_CN = {
+    "site": "场地", "massing": "体量", "roof": "屋面", "detail": "细节", "label": "标注",
+    "track": "跑道", "field": "足球场", "court": "球场", "seat": "看台", "facade": "围护",
+    "light": "灯具", "mark": "标线", "structure": "钢结构", "equip": "设备",
+    "pav": "亭廊", "play": "游乐", "tree": "乔木", "water": "水景", "lawn": "草坪",
+    "ground": "地面", "plaza": "广场", "extra": "配套",
+}
 
 
 def legend_items(data):
@@ -190,7 +197,13 @@ def main():
     args = ap.parse_args()
 
     data = load(args.scene)
-    W, H = (int(x) for x in args.size.lower().split("x"))
+    try:
+        W, H = (int(x) for x in args.size.lower().split("x"))
+        if W < 200 or H < 200:
+            raise ValueError
+    except ValueError:
+        print("[FAIL] --size 应形如 2400x1600（且不小于 200）")
+        return 1
     multi = len(data["scenes"]) > 1
     if multi:
         name = "多场景总图"
@@ -304,7 +317,7 @@ def main():
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     try:
-        main()
+        sys.exit(main())
     except (FileNotFoundError, IsADirectoryError) as e:
         print(f"[FAIL] 文件不存在：{getattr(e, 'filename', None) or e}")
         sys.exit(1)
@@ -314,6 +327,6 @@ if __name__ == "__main__":
     except RecursionError:
         print("[FAIL] JSON 嵌套过深")
         sys.exit(1)
-    except (KeyError, TypeError, ValueError, IndexError, AttributeError) as e:
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError, SystemError) as e:
         print(f"[FAIL] 数据格式不对：{type(e).__name__}: {e}")
         sys.exit(1)
