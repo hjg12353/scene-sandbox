@@ -26,7 +26,7 @@ from scene_io import load  # noqa: E402
 
 # ---------------------------------------------------------------- 颜色
 def hex_rgb(c):
-    c = c.lstrip("#")
+    c = str(c or "#cccccc").lstrip("#")
     if len(c) == 3:
         c = "".join(ch * 2 for ch in c)
     return (int(c[0:2], 16) / 255.0, int(c[2:4], 16) / 255.0, int(c[4:6], 16) / 255.0)
@@ -116,17 +116,94 @@ def _signed_area(pts):
     return s / 2.0
 
 
+def _dedupe(pts, eps=1e-9):
+    """去掉相邻重复点（rr() 的圆弧端点会重复）。"""
+    out = []
+    for p in pts:
+        if not out or abs(p[0] - out[-1][0]) > eps or abs(p[1] - out[-1][1]) > eps:
+            out.append(p)
+    while len(out) > 1 and abs(out[0][0] - out[-1][0]) <= eps and abs(out[0][1] - out[-1][1]) <= eps:
+        out.pop()
+    return out
+
+
+def _cross(o, u, v):
+    return (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0])
+
+
 def _point_in_tri(p, a, b, c):
-    def cross(o, u, v):
-        return (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0])
-    d1, d2, d3 = cross(a, b, p), cross(b, c, p), cross(c, a, p)
-    neg = (d1 < 0) or (d2 < 0) or (d3 < 0)
-    pos = (d1 > 0) or (d2 > 0) or (d3 > 0)
-    return not (neg and pos)
+    """严格在三角形内部才算（边界点不算，否则耳切会全部被拒）。"""
+    return (_cross(a, b, p) > 1e-12 and _cross(b, c, p) > 1e-12 and _cross(c, a, p) > 1e-12)
 
 
-def ear_clip(pts):
-    """耳切法三角化（逆时针）。返回三角形索引列表。"""
+def _on_seg(p, a, b, eps=1e-9):
+    if abs(_cross(a, b, p)) > 1e-7:
+        return False
+    return (min(a[0], b[0]) - eps <= p[0] <= max(a[0], b[0]) + eps and
+            min(a[1], b[1]) - eps <= p[1] <= max(a[1], b[1]) + eps)
+
+
+def _seg_hit(a, b, c, d):
+    """线段 ab 与 cd 是否相交（含端点接触）。"""
+    def sgn(v):
+        return 1 if v > 1e-12 else (-1 if v < -1e-12 else 0)
+    d1 = sgn(_cross(c, d, a)); d2 = sgn(_cross(c, d, b))
+    d3 = sgn(_cross(a, b, c)); d4 = sgn(_cross(a, b, d))
+    if d1 * d2 < 0 and d3 * d4 < 0:
+        return True
+    for p_, u_, v_ in ((a, c, d), (b, c, d), (c, a, b), (d, a, b)):
+        if sgn(_cross(u_, v_, p_)) == 0 and _on_seg(p_, u_, v_):
+            return True
+    return False
+
+
+def _visible(poly, a, b):
+    """a、b 都在 poly 的顶点上；检查线段 ab 是否穿过 poly 的某条边。"""
+    for i in range(len(poly)):
+        c = poly[i]
+        d = poly[(i + 1) % len(poly)]
+        if c is a or d is a or c is b or d is b:
+            continue
+        if _on_seg(a, c, d) or _on_seg(b, c, d):
+            continue
+        if _seg_hit(a, b, c, d):
+            return False
+    return True
+
+
+def _bridge_holes(outer, holes):
+    """把洞用“桥”连到外环上，合成一条可耳切的多边形。"""
+    poly = _dedupe([(float(x), float(y)) for x, y in outer])
+    if _signed_area(poly) < 0:
+        poly.reverse()
+    for hole in holes or []:
+        h = _dedupe([(float(x), float(y)) for x, y in hole])
+        if len(h) < 3:
+            continue
+        if _signed_area(h) > 0:
+            h.reverse()
+        hi = max(range(len(h)), key=lambda i: h[i][0])
+        hv = h[hi]
+        # 候选外环顶点：按距离排序，找第一个可见的
+        cand = sorted(range(len(poly)), key=lambda i: (poly[i][0] - hv[0]) ** 2 + (poly[i][1] - hv[1]) ** 2)
+        idx = None
+        for i in cand:
+            if _visible(poly, hv, poly[i]):
+                idx = i
+                break
+        if idx is None:
+            idx = cand[0]
+        ov = poly[idx]
+        rot = h[hi:] + h[:hi + 1]
+        poly = poly[:idx + 1] + rot + [hv, ov] + poly[idx + 1:]
+    return poly
+
+
+def ear_clip(pts, holes=None):
+    """耳切法三角化；支持洞。返回三角形索引列表。"""
+    if holes:
+        pts = _bridge_holes(pts, holes)
+    pts = _dedupe(pts)
     n = len(pts)
     if n < 3:
         return []
@@ -142,8 +219,7 @@ def ear_clip(pts):
             a = idx[i - 1]
             b = idx[i]
             c = idx[(i + 1) % len(idx)]
-            ax, ay = pts[a]; bx, by = pts[b]; cx, cy = pts[c]
-            if (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) <= 1e-12:
+            if _cross(pts[a], pts[b], pts[c]) <= 1e-12:
                 continue
             bad = False
             for j in idx:
@@ -165,38 +241,103 @@ def ear_clip(pts):
     return tris
 
 
-def poly_geo(outer, z, th=0.0):
-    pts = [(float(p[0]), float(p[1])) for p in outer]
-    if len(pts) < 3:
+def _trapezoid_tris(outer, holes):
+    """水平梯形分解：按顶点 y 切条带，even-odd 配对求内部区间。
+
+    对凹多边形、带洞多边形（跑道环、内场）都成立；面积精确。
+    返回 (顶点列表[(x,y)], 三角形索引列表)。
+    """
+    rings = [[(float(x), float(y)) for x, y in outer]]
+    for h in holes or []:
+        h = [(float(x), float(y)) for x, y in h]
+        if len(h) >= 3:
+            rings.append(h)
+    ys = sorted({round(p[1], 6) for r in rings for p in r})
+    verts, tris = [], []
+
+    def vid(pt):
+        verts.append(pt)
+        return len(verts) - 1
+
+    for i in range(len(ys) - 1):
+        y0, y1 = ys[i], ys[i + 1]
+        if y1 - y0 < 1e-9:
+            continue
+        ym = (y0 + y1) / 2.0
+        xs = []
+        for r in rings:
+            n = len(r)
+            for j in range(n):
+                a, b = r[j], r[(j + 1) % n]
+                if (a[1] <= ym < b[1]) or (b[1] <= ym < a[1]):
+                    t = (ym - a[1]) / (b[1] - a[1])
+                    xs.append((a[0] + (b[0] - a[0]) * t, a, b))
+        xs.sort(key=lambda t: t[0])
+        for k in range(0, len(xs) - 1, 2):
+            (_, al, bl), (_, ar, br) = xs[k], xs[k + 1]
+
+            def xe(a, b, y):
+                if abs(b[1] - a[1]) < 1e-12:
+                    return a[0]
+                return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])
+
+            p0 = (xe(al, bl, y0), y0)
+            p1 = (xe(ar, br, y0), y0)
+            p2 = (xe(ar, br, y1), y1)
+            p3 = (xe(al, bl, y1), y1)
+            if abs(p1[0] - p0[0]) < 1e-9 and abs(p2[0] - p3[0]) < 1e-9:
+                continue
+            i0, i1, i2, i3 = vid(p0), vid(p1), vid(p2), vid(p3)
+            tris.append((i0, i1, i2))
+            tris.append((i0, i2, i3))
+    return verts, tris
+
+
+def poly_geo(outer, z, th=0.0, holes=None):
+    # 去重
+    o = _dedupe([(float(p[0]), float(p[1])) for p in outer])
+    hs = []
+    for h in holes or []:
+        hh = _dedupe([(float(p[0]), float(p[1])) for p in h])
+        if len(hh) >= 3:
+            hs.append(hh)
+    if len(o) < 3:
         return None
-    tris = ear_clip(pts)
+    verts, tris = _trapezoid_tris(o, hs)
     if not tris:
         return None
     z0, z1 = (z, z + th) if th else (z, z)
     pos, nor, idx = [], [], []
-    # 顶面
-    for i in range(len(pts)):
-        pos.append((pts[i][0], pts[i][1], z1)); nor.append((0, 0, 1))
+    for x, y in verts:
+        pos.append((x, y, z1)); nor.append((0, 0, 1))
     for a, b, c in tris:
         idx += [a, b, c]
     if th:
         base = len(pos)
-        for i in range(len(pts)):
-            pos.append((pts[i][0], pts[i][1], z0)); nor.append((0, 0, -1))
+        for x, y in verts:
+            pos.append((x, y, z0)); nor.append((0, 0, -1))
         for a, b, c in tris:
             idx += [base + c, base + b, base + a]
-        # 侧墙
-        for i in range(len(pts)):
-            j = (i + 1) % len(pts)
-            base = len(pos)
-            p0, p1 = pts[i], pts[j]
-            dx, dy = p1[0] - p0[0], p1[1] - p0[1]
-            L = math.hypot(dx, dy) or 1.0
-            n = (dy / L, -dx / L, 0.0)
-            pos += [(p0[0], p0[1], z0), (p1[0], p1[1], z0),
-                    (p1[0], p1[1], z1), (p0[0], p0[1], z1)]
-            nor += [n, n, n, n]
-            idx += [base, base + 1, base + 2, base, base + 2, base + 3]
+        # 侧墙：外环 + 每个洞（洞的法线反向）
+        for ring, flip in [(o, False)] + [(h, True) for h in hs]:
+            for i in range(len(ring)):
+                j = (i + 1) % len(ring)
+                p0, p1 = ring[i], ring[j]
+                dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+                L = math.hypot(dx, dy)
+                if L < 1e-9:
+                    continue
+                n = (dy / L, -dx / L, 0.0)
+                if flip:
+                    n = (-n[0], -n[1], 0.0)
+                    a0, a1 = p1, p0
+                else:
+                    a0, a1 = p0, p1
+                base2 = len(pos)
+                pos += [(a0[0], a0[1], z0), (a1[0], a1[1], z0),
+                        (a1[0], a1[1], z1), (a0[0], a0[1], z1)]
+                nor += [n, n, n, n]
+                idx += [base2, base2 + 1, base2 + 2, base2, base2 + 2, base2 + 3]
     return (np.array(pos, np.float64), np.array(nor, np.float64),
             np.array(idx, np.uint32))
 
@@ -260,6 +401,9 @@ def build_scene_arrays(scene, group_by_layer):
         key = (layer if group_by_layer else "all", c)
         try:
             if t == "box":
+                if (p["x1"] - p["x0"] < 1e-4 or p["y1"] - p["y0"] < 1e-4
+                        or p["z1"] - p["z0"] < 1e-4):
+                    continue
                 add(key, box(p["x0"], p["x1"], p["y0"], p["y1"], p["z0"], p["z1"]))
             elif t == "cyl":
                 add(key, cylinder(p["x"], p["y"], p["r"], p["z0"], p["z1"], p.get("seg", 18)))
@@ -267,7 +411,7 @@ def build_scene_arrays(scene, group_by_layer):
                 add(key, ring_geo(p["x"], p["y"], p["r0"], p["r1"], p["z0"],
                                   p.get("sx", 1.0), p.get("sy", 1.0)))
             elif t == "poly":
-                add(key, poly_geo(p["outer"], p.get("z", 0.0), p.get("th", 0.0) or 0.0))
+                add(key, poly_geo(p["outer"], p.get("z", 0.0), p.get("th", 0.0) or 0.0, p.get("holes")))
         except (KeyError, TypeError, ValueError):
             continue
 

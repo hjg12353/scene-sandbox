@@ -6,7 +6,9 @@
 生成的 HTML 内联 three.js 和数据，双击即可打开，不需要服务器、不需要联网。
 """
 import argparse
+import html as _html
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -15,6 +17,20 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 from scene_io import load  # noqa: E402
+
+
+_TOKEN = re.compile(r"%%([A-Z_]+)%%")
+
+
+def _render(tpl, mapping):
+    """一次性扫描替换，避免数据里的 %%X%% 被二次展开。"""
+    out, last = [], 0
+    for m in _TOKEN.finditer(tpl):
+        out.append(tpl[last:m.start()])
+        out.append(mapping.get(m.group(1), m.group(0)))
+        last = m.end()
+    out.append(tpl[last:])
+    return "".join(out)
 
 
 def build(data, title=None):
@@ -30,16 +46,18 @@ def build(data, title=None):
     sub = (f"{site.get('W', 0):.0f} × {site.get('H', 0):.0f} m · "
            f"{len(scenes)} 个场景 · 离线单文件")
 
-    html = (tpl
-            .replace("%%THREE%%", three)
-            .replace("%%ORBIT%%", orbit)
-            .replace("%%DATA%%", json.dumps(data, ensure_ascii=False, separators=(",", ":")))
-            .replace("%%APP%%", app)
-            .replace("%%FLY%%", fly)
-            .replace("%%TITLE%%", name)
-            .replace("%%NAME%%", name)
-            .replace("%%SUBTITLE%%", sub))
-    return html, name
+    data_js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    out = _render(tpl, {
+        "THREE": three,
+        "ORBIT": orbit,
+        "DATA": data_js,
+        "APP": app,
+        "FLY": fly,
+        "TITLE": _html.escape(name, quote=True),
+        "NAME": _html.escape(name, quote=True),
+        "SUBTITLE": _html.escape(sub, quote=True),
+    })
+    return out, name
 
 
 def main():

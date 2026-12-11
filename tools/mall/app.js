@@ -155,6 +155,61 @@ function strip(p0, p1, z, colorMat, width, h) {
 })();
 
 /* ---------- 楼层：楼板 + 区域 + 店铺 + 核心筒 + 外立面 ---------- */
+/* ---------- 合批池 ---------- */
+var POOLS = {};
+
+function poolOf(key, g) {
+  if (!POOLS[key]) POOLS[key] = { g: g, box: {}, cyl: {} };
+  return POOLS[key];
+}
+
+function flushPool(pool) {
+  var m4 = new THREE.Matrix4();
+  var quat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+  var pos = new THREE.Vector3(), scl = new THREE.Vector3();
+  Object.keys(pool.box).forEach(function (k) {
+    var e = pool.box[k], n = e.m.length;
+    if (!n) return;
+    var im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), e.mat, n);
+    for (var i = 0; i < n; i++) {
+      var r = e.m[i];
+      m4.makeScale(r[1] - r[0], r[3] - r[2], r[5] - r[4]);
+      m4.setPosition((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, (r[4] + r[5]) / 2);
+      im.setMatrixAt(i, m4);
+    }
+    im.instanceMatrix.needsUpdate = true;
+    if (!e.ns) { im.castShadow = true; im.receiveShadow = true; }
+    pool.g.add(im);
+  });
+  Object.keys(pool.cyl).forEach(function (k) {
+    var e = pool.cyl[k], n = e.m.length;
+    if (!n) return;
+    var im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, e.seg), e.mat, n);
+    for (var i = 0; i < n; i++) {
+      var r = e.m[i];
+      pos.set(r[0], r[1], (r[3] + r[4]) / 2);
+      scl.set(r[2], r[4] - r[3], r[2]);
+      m4.compose(pos, quat, scl);
+      im.setMatrixAt(i, m4);
+    }
+    im.instanceMatrix.needsUpdate = true;
+    if (!e.ns) { im.castShadow = true; im.receiveShadow = true; }
+    pool.g.add(im);
+  });
+}
+
+function pushBox(pool, mat, ns, x0, x1, y0, y1, z0, z1) {
+  var k = 'b' + mat.uuid + (ns ? 'n' : 's');
+  var e = pool.box[k] || (pool.box[k] = { mat: mat, ns: ns, m: [] });
+  e.m.push([x0, x1, y0, y1, z0, z1]);
+}
+
+function pushCyl(pool, mat, seg, ns, x, y, r, z0, z1) {
+  var k = 'c' + mat.uuid + '_' + seg + (ns ? 'n' : 's');
+  var e = pool.cyl[k] || (pool.cyl[k] = { mat: mat, ns: ns, seg: seg, m: [] });
+  e.m.push([x, y, r, z0, z1]);
+}
+
 D.floors.forEach(function (f) {
   var g = new THREE.Group();
   gFloors[f.key] = g;
@@ -168,25 +223,25 @@ D.floors.forEach(function (f) {
     var m = box(z.x0, z.x1, z.y0, z.y1, f.z + 0.01, f.z + 0.07, flat(z.c, 0.92), true);
     if (m) g.add(m);
   });
+  var pool = poolOf('floor:' + f.key, g);
   f.units.forEach(function (u) {
     if (u.x1 - u.x0 < 0.2 || u.y1 - u.y0 < 0.2) return;
-    var m = box(u.x0, u.x1, u.y0, u.y1, f.z + 0.08, f.z + 0.12, flat(u.c, 0.95), true);
-    if (m) g.add(m);
+    pushBox(pool, flat(u.c, 0.95), true, u.x0, u.x1, u.y0, u.y1, f.z + 0.08, f.z + 0.12);
     // 店铺隔断：让铺位从“色块”变成有墙的店
     if (f.key !== 'B1') {
       var t = 0.09, sz0 = f.z + 0.12, sz1 = f.z + 2.1;
-      g.add(box(u.x0, u.x1, u.y0 - t, u.y0 + t, sz0, sz1, MAT.shop, true));
-      g.add(box(u.x0, u.x1, u.y1 - t, u.y1 + t, sz0, sz1, MAT.shop, true));
-      g.add(box(u.x0 - t, u.x0 + t, u.y0, u.y1, sz0, sz1, MAT.shop, true));
-      g.add(box(u.x1 - t, u.x1 + t, u.y0, u.y1, sz0, sz1, MAT.shop, true));
-      // 店铺招牌带
+      pushBox(pool, MAT.shop, true, u.x0, u.x1, u.y0 - t, u.y0 + t, sz0, sz1);
+      pushBox(pool, MAT.shop, true, u.x0, u.x1, u.y1 - t, u.y1 + t, sz0, sz1);
+      pushBox(pool, MAT.shop, true, u.x0 - t, u.x0 + t, u.y0, u.y1, sz0, sz1);
+      pushBox(pool, MAT.shop, true, u.x1 - t, u.x1 + t, u.y0, u.y1, sz0, sz1);
       var sb0 = f.z + 2.1, sb1 = f.z + 2.55;
-      g.add(box(u.x0, u.x1, u.y0 - t, u.y0 + t, sb0, sb1, MAT.sign, true));
-      g.add(box(u.x0, u.x1, u.y1 - t, u.y1 + t, sb0, sb1, MAT.sign, true));
-      g.add(box(u.x0 - t, u.x0 + t, u.y0, u.y1, sb0, sb1, MAT.sign, true));
-      g.add(box(u.x1 - t, u.x1 + t, u.y0, u.y1, sb0, sb1, MAT.sign, true));
+      pushBox(pool, MAT.sign, true, u.x0, u.x1, u.y0 - t, u.y0 + t, sb0, sb1);
+      pushBox(pool, MAT.sign, true, u.x0, u.x1, u.y1 - t, u.y1 + t, sb0, sb1);
+      pushBox(pool, MAT.sign, true, u.x0 - t, u.x0 + t, u.y0, u.y1, sb0, sb1);
+      pushBox(pool, MAT.sign, true, u.x1 - t, u.x1 + t, u.y0, u.y1, sb0, sb1);
     }
   });
+  flushPool(pool);
   if (f.key === 'B1') {
     f.units.forEach(function (u) {
       g.add(box(u.x0, u.x1, u.y0, u.y0 + 0.12, f.z + 0.02, f.z + 0.05, MAT.line, true));

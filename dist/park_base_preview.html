@@ -1278,31 +1278,93 @@ gRoot.add(pad);
   });
 });
 
+/* ---------- 合批池 ---------- */
+var POOLS = {};
+
+function poolOf(key, g) {
+  if (!POOLS[key]) POOLS[key] = { g: g, box: {}, cyl: {} };
+  return POOLS[key];
+}
+
+function flushPool(pool) {
+  var m4 = new THREE.Matrix4();
+  var quat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+  var pos = new THREE.Vector3(), scl = new THREE.Vector3();
+  Object.keys(pool.box).forEach(function (k) {
+    var e = pool.box[k], n = e.m.length;
+    if (!n) return;
+    var im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), e.mat, n);
+    for (var i = 0; i < n; i++) {
+      var r = e.m[i];
+      m4.makeScale(r[1] - r[0], r[3] - r[2], r[5] - r[4]);
+      m4.setPosition((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, (r[4] + r[5]) / 2);
+      im.setMatrixAt(i, m4);
+    }
+    im.instanceMatrix.needsUpdate = true;
+    if (!e.ns) { im.castShadow = true; im.receiveShadow = true; }
+    pool.g.add(im);
+  });
+  Object.keys(pool.cyl).forEach(function (k) {
+    var e = pool.cyl[k], n = e.m.length;
+    if (!n) return;
+    var im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, e.seg), e.mat, n);
+    for (var i = 0; i < n; i++) {
+      var r = e.m[i];
+      pos.set(r[0], r[1], (r[3] + r[4]) / 2);
+      scl.set(r[2], r[4] - r[3], r[2]);
+      m4.compose(pos, quat, scl);
+      im.setMatrixAt(i, m4);
+    }
+    im.instanceMatrix.needsUpdate = true;
+    if (!e.ns) { im.castShadow = true; im.receiveShadow = true; }
+    pool.g.add(im);
+  });
+}
+
+function pushBox(pool, mat, ns, x0, x1, y0, y1, z0, z1) {
+  var k = 'b' + mat.uuid + (ns ? 'n' : 's');
+  var e = pool.box[k] || (pool.box[k] = { mat: mat, ns: ns, m: [] });
+  e.m.push([x0, x1, y0, y1, z0, z1]);
+}
+
+function pushCyl(pool, mat, seg, ns, x, y, r, z0, z1) {
+  var k = 'c' + mat.uuid + '_' + seg + (ns ? 'n' : 's');
+  var e = pool.cyl[k] || (pool.cyl[k] = { mat: mat, ns: ns, seg: seg, m: [] });
+  e.m.push([x, y, r, z0, z1]);
+}
+
 /* primitives */
 D.primitives.forEach(function (p) {
   var L = p.layer || 'extra';
   var g = gLayers[L] || gLayers.extra;
+  var flatLayer = (L === 'ground' || L === 'water' || L === 'lawn' || L === 'plaza');
+  var ns = flatLayer || p.op !== undefined;
+
+  if (p.t === 'box' && p.op === undefined) {
+    pushBox(poolOf(L, g), matFor(p), flatLayer, p.x0, p.x1, p.y0, p.y1, p.z0, p.z1);
+    return;
+  }
+  if (p.t === 'cyl' && p.op === undefined) {
+    pushCyl(poolOf(L, g), matFor(p), p.seg || 18, false, p.x, p.y, p.r, p.z0, p.z1);
+    return;
+  }
   var m = null;
   if (p.t === 'box') {
     m = box(p.x0, p.x1, p.y0, p.y1, p.z0, p.z1, matFor(p), p.op !== undefined);
   } else if (p.t === 'cyl') {
-    m = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.z1 - p.z0, p.seg || 18),
-      matFor(p));
+    m = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.z1 - p.z0, p.seg || 18), matFor(p));
     m.rotation.x = Math.PI / 2;
     m.position.set(p.x, p.y, (p.z0 + p.z1) / 2);
-    if (p.op === undefined) m.castShadow = true;
   } else if (p.t === 'poly') {
     m = polyMesh(p);
   }
   if (m) {
-    // 平铺面层不投影，避免大面阴影摩尔纹
-    if ((L === 'ground' || L === 'water' || L === 'lawn' || L === 'plaza') && p.t === 'poly') {
-      m.castShadow = false; m.receiveShadow = false;
-    }
+    if (flatLayer) { m.castShadow = false; m.receiveShadow = false; }
     m.userData.layer = L;
     g.add(m);
   }
 });
+Object.keys(POOLS).forEach(function (k) { flushPool(POOLS[k]); });
 
 function labelSprite(text, x, y, z, scale) {
   var fs = 46, pad = 24;

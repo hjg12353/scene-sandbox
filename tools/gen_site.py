@@ -31,7 +31,7 @@ def main():
     (BUILD / "stadium_demo.json").write_text(json.dumps(STADIUM, ensure_ascii=False, indent=1), encoding="utf-8")
     (BUILD / "site.json").write_text(json.dumps(
         dict(site=SITE_DATA["site"],
-             buildings=[dict(id=b["id"], name=b["name"], file="buildings/%s.json" % b["id"],
+             buildings=[dict(id=b["id"], name=b["name"], file="%s.json" % b["id"],
                              x=b["x"], y=b["y"], W=b["W"], D=b["D"]) for b in SITE_DATA["buildings"]]),
         ensure_ascii=False, indent=1), encoding="utf-8")
     print("[OK] dist/site_preview.html 生成完成")

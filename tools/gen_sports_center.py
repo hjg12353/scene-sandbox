@@ -14,8 +14,8 @@ from sports.preview import write_preview
 def main():
     BUILD.mkdir(exist_ok=True)
     # 导出的模块带上总图位置（导入 site_preview.html 时直接落位；单栋查看器只用局部坐标）
-    out_low = dict(DATA, x=310.0, y=80.0)
-    out_base = dict(DATA_BASE, x=310.0, y=80.0)
+    out_low = dict(DATA, x=300.0, y=80.0)
+    out_base = dict(DATA_BASE, x=300.0, y=80.0)
     (BUILD / "sports_center.json").write_text(
         json.dumps(out_low, ensure_ascii=False, indent=1), encoding="utf-8")
     (BUILD / "sports_center_base.json").write_text(

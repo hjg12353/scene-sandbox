@@ -57,12 +57,22 @@ def rings_of(data):
 
 
 def looks_geo(rings):
-    """粗略判断是不是经纬度。"""
-    for r in rings:
-        for x, y in r:
-            if abs(x) > 180.0 or abs(y) > 90.0:
-                return False
-    return True
+    """判断是不是经纬度坐标。
+
+    规则：超出 ±180/±90 → 米；跨度 >1.5° → 米（红线不会横跨上百公里）；
+    且必须落在常见经纬度范围（经度 >60 或纬度 >15），避免把以 0 为原点的
+    局部米坐标误判成经纬度。
+    """
+    pts = [p for r in rings for p in r]
+    if not pts:
+        return False
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    if max(abs(v) for v in xs) > 180.0 or max(abs(v) for v in ys) > 90.0:
+        return False
+    if (max(xs) - min(xs)) > 1.5 or (max(ys) - min(ys)) > 1.5:
+        return False
+    return min(xs) > 60.0 or min(ys) > 15.0
 
 
 def project(rings, geo):

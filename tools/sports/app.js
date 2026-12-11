@@ -197,10 +197,72 @@ D.floors.forEach(function (f) {
 /* ---------- 围护（1F/2F 外墙由 primitives 的 facade 层提供） ---------- */
 /* facade 层已经在 primitives 中，这里只做透明度控制 */
 
+/* ---------- 合批池 ---------- */
+var POOLS = {};
+
+function poolOf(L, fl, g) {
+  var key = L + '|' + (fl || '');
+  if (!POOLS[key]) POOLS[key] = { g: g, fl: fl, box: {}, cyl: {} };
+  return POOLS[key];
+}
+
+function flushPool(pool) {
+  var m4 = new THREE.Matrix4();
+  var quat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+  var pos = new THREE.Vector3(), scl = new THREE.Vector3();
+  Object.keys(pool.box).forEach(function (k) {
+    var e = pool.box[k], n = e.m.length;
+    if (!n) return;
+    var im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), e.mat, n);
+    for (var i = 0; i < n; i++) {
+      var r = e.m[i];
+      m4.makeScale(r[1] - r[0], r[3] - r[2], r[5] - r[4]);
+      m4.setPosition((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, (r[4] + r[5]) / 2);
+      im.setMatrixAt(i, m4);
+    }
+    im.instanceMatrix.needsUpdate = true;
+    im.userData.fl = pool.fl;
+    if (!e.ns) { im.castShadow = true; im.receiveShadow = true; }
+    pool.g.add(im);
+  });
+  Object.keys(pool.cyl).forEach(function (k) {
+    var e = pool.cyl[k], n = e.m.length;
+    if (!n) return;
+    var im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, e.seg), e.mat, n);
+    for (var i = 0; i < n; i++) {
+      var r = e.m[i];
+      pos.set(r[0], r[1], (r[3] + r[4]) / 2);
+      scl.set(r[2], r[4] - r[3], r[2]);
+      m4.compose(pos, quat, scl);
+      im.setMatrixAt(i, m4);
+    }
+    im.instanceMatrix.needsUpdate = true;
+    im.userData.fl = pool.fl;
+    if (!e.ns) { im.castShadow = true; im.receiveShadow = true; }
+    pool.g.add(im);
+  });
+}
+
 /* ---------- primitives ---------- */
 D.primitives.forEach(function (p) {
   var L = p.layer || 'structure';
   var g = gLayers[L] || gLayers.structure;
+  var flatLayer = (L === 'mark' || L === 'field' || L === 'track' || L === 'court');
+  var ns = flatLayer || p.op !== undefined;
+
+  if (p.t === 'box' && p.op === undefined) {
+    var pool = poolOf(L, p.fl, g), kb = 'b' + matFor(p).uuid;
+    var eb = pool.box[kb] || (pool.box[kb] = { mat: matFor(p), ns: ns, m: [] });
+    eb.m.push([p.x0, p.x1, p.y0, p.y1, p.z0, p.z1]);
+    return;
+  }
+  if (p.t === 'cyl' && p.op === undefined) {
+    var pool2 = poolOf(L, p.fl, g), kc = 'c' + matFor(p).uuid + '_' + (p.seg || 16);
+    var ec = pool2.cyl[kc] || (pool2.cyl[kc] = { mat: matFor(p), ns: ns, seg: p.seg || 16, m: [] });
+    ec.m.push([p.x, p.y, p.r, p.z0, p.z1]);
+    return;
+  }
+
   var m = null;
   if (p.t === 'box') {
     m = box(p.x0, p.x1, p.y0, p.y1, p.z0, p.z1, matFor(p), p.op !== undefined);
@@ -223,13 +285,13 @@ D.primitives.forEach(function (p) {
   if (m) {
     m.userData.layer = L;
     m.userData.fl = p.fl;
-    // 场地平铺色块/标线不做阴影，避免大面积平面前的阴影摩尔纹
-    if (L === 'mark' || L === 'field' || L === 'track' || L === 'court') {
-      m.castShadow = false; m.receiveShadow = false;
-    }
+    if (flatLayer) { m.castShadow = false; m.receiveShadow = false; }
     g.add(m);
   }
 });
+
+Object.keys(POOLS).forEach(function (k) { flushPool(POOLS[k]); });
+
 
 /* ---------- 标签 ---------- */
 function labelSprite(text, x, y, z, scale) {

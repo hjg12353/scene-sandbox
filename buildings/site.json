@@ -7,7 +7,7 @@
   {
    "id": "mall_20000",
    "name": "商业综合体",
-   "file": "buildings/mall_20000.json",
+   "file": "mall_20000.json",
    "x": 40.0,
    "y": 80.0,
    "W": 142.8,
@@ -16,7 +16,7 @@
   {
    "id": "sports_center",
    "name": "体育中心",
-   "file": "buildings/sports_center.json",
+   "file": "sports_center.json",
    "x": 300.0,
    "y": 80.0,
    "W": 240.0,
@@ -25,7 +25,7 @@
   {
    "id": "park_plaza",
    "name": "公园 + 活力广场",
-   "file": "buildings/park_plaza.json",
+   "file": "park_plaza.json",
    "x": 40.0,
    "y": 240.0,
    "W": 660.0,
