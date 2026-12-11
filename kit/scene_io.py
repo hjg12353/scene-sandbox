@@ -10,6 +10,8 @@
 import json
 from pathlib import Path
 
+from normalize import to_kit, normalize_site
+
 
 def _resolve(base, rel):
     """相对 site.json 解析；兼容带 buildings/ 前缀的旧写法；限制在项目目录内。"""
@@ -33,7 +35,7 @@ def load(path):
     data = json.loads(p.read_text(encoding="utf-8-sig"))
 
     if "scenes" in data:
-        return data
+        return normalize_site(data)
 
     if "buildings" in data:
         scenes = []
@@ -47,10 +49,10 @@ def load(path):
             s["y"] = b.get("y", s.get("y", 0.0))
             scenes.append(s)
         site = data.get("site") or fit_site(scenes)
-        return dict(site=site, scenes=scenes, meta=data.get("meta", {}))
+        return normalize_site(dict(site=site, scenes=scenes, meta=data.get("meta", {})))
 
     return dict(site={"W": data.get("W", 100), "H": data.get("D", 100)},
-                scenes=[data], meta=data.get("meta", {}))
+                scenes=[to_kit(data)], meta=data.get("meta", {}))
 
 
 def fit_site(scenes):

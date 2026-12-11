@@ -116,7 +116,53 @@ def test_site_resolves():
     assert len(data["scenes"]) == 3, f"只读到 {len(data['scenes'])} 个场景"
 
 
-# ---------------------------------------------------------------- 7. 生成
+# ---------------------------------------------------------------- 7. 方言归一
+def test_normalize_mall():
+    """kit 要能直接读 mall（tools 方言），否则"同一份 JSON"就是空话。"""
+    from scene_io import load
+    data = load(ROOT / "buildings/mall_20000.json")
+    s = data["scenes"][0]
+    assert s.get("primitives"), "mall 没有被 normalize 成 primitives"
+    assert len(s["primitives"]) >= 200, f"只补了 {len(s['primitives'])} 个构件"
+
+
+# ---------------------------------------------------------------- 8. 边界输入
+def test_edge_inputs():
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "arr.json"
+        p.write_text("[]", encoding="utf-8")
+        for args in (["kit/validate.py", str(p)], ["kit/plan.py", str(p)]):
+            r = run(args)
+            assert r.returncode != 0, f"{args[0]} 对顶层数组没有报错"
+            assert "Traceback" not in (r.stderr or ""), f"{args[0]} 仍有堆栈"
+    r = run(["kit/plan.py", "examples/minimal/scene.json", "--size", "0x0"])
+    assert r.returncode != 0 and "Traceback" not in (r.stderr or ""), "--size 0x0 未兜底"
+
+
+# ---------------------------------------------------------------- 9. 可复现
+def test_reproducible():
+    import hashlib
+
+    def digest():
+        h = hashlib.sha256()
+        for f in sorted(list((ROOT / "buildings").glob("*.json")) +
+                        list((ROOT / "dist").glob("*.html"))):
+            h.update(f.name.encode())
+            h.update(f.read_bytes())
+        return h.hexdigest()
+
+    for tool in ("tools/gen_mall_v3.py", "tools/gen_sports_center.py",
+                 "tools/gen_park_plaza.py", "tools/gen_site.py"):
+        r = run([tool])
+        assert r.returncode == 0, f"{tool} 失败"
+    h1 = digest()
+    for tool in ("tools/gen_mall_v3.py", "tools/gen_sports_center.py",
+                 "tools/gen_park_plaza.py", "tools/gen_site.py"):
+        run([tool])
+    assert digest() == h1, "连续两次生成结果不一致"
+
+
+# ---------------------------------------------------------------- 10. 生成
 def test_generate():
     for tool in ("tools/gen_mall_v3.py", "tools/gen_sports_center.py",
                  "tools/gen_park_plaza.py", "tools/gen_site.py"):
@@ -132,6 +178,9 @@ def main():
     check("HTML 注入", test_injection)
     check("红线坐标判定", test_looks_geo)
     check("site.json 解析", test_site_resolves)
+    check("kit 能读 tools 方言", test_normalize_mall)
+    check("边界输入不崩", test_edge_inputs)
+    check("产物可复现", test_reproducible)
     check("生成器可运行", test_generate)
     print()
     if FAILS:

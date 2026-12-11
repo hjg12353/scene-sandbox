@@ -86,6 +86,16 @@ class Plate:
         if label:
             self.text_c(x0 + (x1 - x0) / 2, y0 + (y1 - y0) / 2, label, 11, "#3a4750")
 
+    def poly_holes(self, pts, holes, fill):
+        """带洞多边形：先画到透明图层再擦洞，避免把下层内容擦掉。"""
+        layer = Image.new("RGBA", (self.W, self.H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        d.polygon([self.P(x, y) for x, y in pts], fill=fill)
+        for h in holes or []:
+            if len(h) >= 3:
+                d.polygon([self.P(x, y) for x, y in h], fill=(0, 0, 0, 0))
+        self.img.paste(layer, (0, 0), layer)
+
     def poly(self, pts, fill=None, outline=None, width=1):
         self.d.polygon([self.P(x, y) for x, y in pts], fill=fill, outline=outline, width=width)
 

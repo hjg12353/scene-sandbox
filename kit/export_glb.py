@@ -565,7 +565,7 @@ def main():
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     try:
-        main()
+        sys.exit(main())
     except (FileNotFoundError, IsADirectoryError) as e:
         print(f"[FAIL] 文件不存在：{getattr(e, 'filename', None) or e}")
         sys.exit(1)

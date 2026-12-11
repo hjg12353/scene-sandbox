@@ -339,4 +339,14 @@ def main():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (FileNotFoundError, IsADirectoryError) as e:
+        print(f"[FAIL] 文件不存在：{getattr(e, 'filename', None) or e}")
+        sys.exit(1)
+    except (json.JSONDecodeError, RecursionError) as e:
+        print(f"[FAIL] JSON 解析失败：{e}")
+        sys.exit(1)
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError, SystemError) as e:
+        print(f"[FAIL] 数据格式不对：{type(e).__name__}: {e}")
+        sys.exit(1)

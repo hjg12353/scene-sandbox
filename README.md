@@ -1,5 +1,18 @@
 # 沙盘搭建 · 城市综合体三维沙盘
 
+> **一份 JSON → 一张蓝图 + 一个能双击打开的沙盘 + 一个 GLB。不装服务、不联网、五年后还能开。**
+
+## 你是哪类用户
+
+| 我想… | 从这里开始 |
+|---|---|
+| 直接看效果 | 双击 `dist/site_preview.html`（总图）或 `dist/building_preview.html`（商城） |
+| 做自己的场景（学校/医院/展馆/园区） | `kit/README.md`：写 `scene.json` → `kit/plan.py` + `kit/viewer.py` |
+| 让 AI 帮我做 | `skills/scene-sandbox/`：自包含 skill，README 见 `skills/README.md` |
+| 进 Blender / 游戏引擎 | `kit/export_glb.py` |
+
+## 项目概况
+
 一个**纯离线、单文件、数据驱动**的城市综合体三维沙盘：商业综合体 + 体育中心 + 公园/活力广场，以及一张把三栋放在一起的多建筑总图。
 
 - 全部中文、低模、可读优先
