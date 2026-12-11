@@ -16,6 +16,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from scene_io import _resolve  # noqa: E402
+
 KNOWN_LAYERS = {"site", "massing", "roof", "detail", "label"}
 KNOWN_TYPES = {"box", "poly", "cyl", "ring"}
 
@@ -24,12 +26,20 @@ class Report:
     def __init__(self):
         self.errors = []
         self.warnings = []
+        self._layers = set()
 
     def err(self, where, msg):
         self.errors.append(f"{where}: {msg}")
 
     def warn(self, where, msg):
         self.warnings.append(f"{where}: {msg}")
+
+    def layer(self, where, layer):
+        """未知图层每个只报一次，避免上千条重复。"""
+        if layer in self._layers:
+            return
+        self._layers.add(layer)
+        self.warn(where, f"未知图层 {layer!r}（按原样作为分组使用）")
 
     def show(self):
         for w in self.warnings:
@@ -87,7 +97,10 @@ def check_prim(rep, where, p, strict):
         return
     layer = p.get("layer", "detail")
     if layer not in KNOWN_LAYERS:
-        (rep.err if strict else rep.warn)(where + ".layer", f"未知图层 {layer!r}")
+        if strict:
+            rep.err(where + ".layer", f"未知图层 {layer!r}")
+        else:
+            rep.layer(where, layer)
     if not hex_color(p.get("c")):
         rep.err(where + ".c", f"颜色应为 #RRGGBB（当前 {p.get('c')!r}）")
 
@@ -96,8 +109,10 @@ def check_prim(rep, where, p, strict):
             if not num(p.get(k)):
                 rep.err(where + "." + k, "缺少或不是数字")
                 return
-        if p["x1"] <= p["x0"] or p["y1"] <= p["y0"] or p["z1"] <= p["z0"]:
-            rep.err(where, "box 尺寸退化")
+        if p["x1"] <= p["x0"] or p["y1"] <= p["y0"]:
+            rep.err(where, "box 平面尺寸退化")
+        elif p["z1"] - p["z0"] < 1e-4:
+            rep.warn(where, "box 零厚度（z1==z0），不会渲染")
     elif t == "cyl":
         for k in ("x", "y", "r", "z0", "z1"):
             if not num(p.get(k)):
@@ -112,6 +127,9 @@ def check_prim(rep, where, p, strict):
             if not num(p.get(k)):
                 rep.err(where + "." + k, "缺少或不是数字")
                 return
+        if p["z1"] if p.get("z1") is not None else None:
+            if num(p.get("z1")) and p["z1"] > p["z0"]:
+                rep.warn(where, "ring 只使用 z0 平铺，z1 会被忽略")
         if p["r1"] <= p["r0"]:
             rep.err(where, "r1 应大于 r0")
     elif t == "poly":
@@ -200,7 +218,7 @@ def main():
         print(f"[FAIL] 文件不存在：{path}")
         return 1
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as e:
         print(f"[FAIL] JSON 解析失败：第 {e.lineno} 行第 {e.colno} 列 — {e.msg}")
         return 1
@@ -219,12 +237,16 @@ def main():
             if not f:
                 rep.err(f"buildings[{i}].file", "缺少 file")
                 continue
-            fp = (path.parent / f).resolve()
+            try:
+                fp = _resolve(path.parent, f)
+            except ValueError as e:
+                rep.err(f"buildings[{i}].file", str(e))
+                continue
             if not fp.exists():
                 rep.err(f"buildings[{i}].file", f"找不到 {fp}")
                 continue
             try:
-                s = json.loads(fp.read_text(encoding="utf-8"))
+                s = json.loads(fp.read_text(encoding="utf-8-sig"))
             except json.JSONDecodeError as e:
                 rep.err(f"buildings[{i}].file", f"JSON 解析失败：{e.msg}")
                 continue

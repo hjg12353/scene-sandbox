@@ -8,6 +8,7 @@
   · 总图：{site:{W,H}, buildings:[{file:"a.json", x,y}, ...]}（相对 site.json 解析）
 """
 import argparse
+import json
 import math
 import sys
 from pathlib import Path
@@ -52,6 +53,9 @@ def draw_scene(pl, s, ox=0.0, oy=0.0, floor=None, zmax=None):
         elif t == "poly":
             pts = [(x + sx + ox, y + sy + oy) for x, y in p["outer"]]
             pl.poly(pts, fill=p["c"], outline=None)
+            for hole in p.get("holes") or []:
+                hp = [(x + sx + ox, y + sy + oy) for x, y in hole]
+                pl.poly(hp, fill=C_PLATE, outline=None)
         elif t == "cyl":
             pl.circle(p["x"] + sx + ox, p["y"] + sy + oy, p["r"], fill=p["c"], outline=None)
         elif t == "ring":
@@ -130,7 +134,8 @@ def nice_scale(m):
 
 def metrics(data):
     rows = []
-    if "scenes" in data:
+    multi = len(data.get("scenes", [])) > 1
+    if multi:
         W = data["site"]["W"]
         H = data["site"]["H"]
         rows.append(("总图尺寸", f"{W:.0f}×{H:.0f}m"))
@@ -148,21 +153,27 @@ def metrics(data):
     return rows
 
 
+LAYER_CN = {"site": "场地", "massing": "体量", "roof": "屋面", "detail": "细节", "label": "标注"}
+
+
 def legend_items(data):
-    """图例：取各楼层区域的颜色/名称，去重。"""
+    """图例：楼层区域 + 构件颜色，按颜色去重。"""
     seen, items = set(), []
-    scenes = data["scenes"]
-    for s in scenes:
+    for s in data["scenes"]:
         for f in s.get("floors", []):
             for z in f.get("zones", []):
                 if isinstance(z, (list, tuple)):
                     name, c = z[0], z[2]
                 else:
                     name, c = z.get("name"), z.get("c")
-                key = (c, name)
-                if key not in seen:
-                    seen.add(key)
+                if c and c not in seen:
+                    seen.add(c)
                     items.append((c, name))
+        for p in s.get("primitives", []):
+            c = p.get("c")
+            if c and c not in seen:
+                seen.add(c)
+                items.append((c, LAYER_CN.get(p.get("layer"), "细节")))
     return items[:12]
 
 
@@ -260,9 +271,12 @@ def main():
         pl.dim(x0, y0 - 8, x1, y0 - 8, f"{x1 - x0:.0f} m")
         pl.dim(x0 - 8, y0, x0 - 8, y1, f"{y1 - y0:.0f} m")
     for d in (data.get("dims") or []):
-        if isinstance(d, (list, tuple)) and len(d) == 2:
+        if isinstance(d, (list, tuple)) and len(d) == 3:
+            (ax, ay), (bx, by), label = d[0], d[1], d[2]
+            pl.dim(ax, ay, bx, by, str(label))
+        elif isinstance(d, (list, tuple)) and len(d) == 2:
             (ax, ay), (bx, by) = d[0], d[1]
-            pl.dim(ax, ay, bx, by, str(d[1] if isinstance(d[1], str) else ""))
+            pl.dim(ax, ay, bx, by, "")
         elif isinstance(d, dict):
             a, b, t = d.get("a"), d.get("b"), d.get("t", "")
             if a and b:
@@ -289,4 +303,17 @@ def main():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    main()
+    try:
+        main()
+    except (FileNotFoundError, IsADirectoryError) as e:
+        print(f"[FAIL] 文件不存在：{getattr(e, 'filename', None) or e}")
+        sys.exit(1)
+    except json.JSONDecodeError as e:
+        print(f"[FAIL] JSON 解析失败：第 {e.lineno} 行第 {e.colno} 列 — {e.msg}")
+        sys.exit(1)
+    except RecursionError:
+        print("[FAIL] JSON 嵌套过深")
+        sys.exit(1)
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError) as e:
+        print(f"[FAIL] 数据格式不对：{type(e).__name__}: {e}")
+        sys.exit(1)

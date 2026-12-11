@@ -78,6 +78,7 @@
   }
   var FLATS = {};
   function flat(c, op) {
+    if (op >= 1) return std(c, 0.9);
     var k = c + '_' + op;
     if (!FLATS[k]) {
       var m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false });
@@ -247,6 +248,8 @@
       (f.labels || []).forEach(function (lb) {
         if (!lb.t) return;
         var sp = labelSprite(lb.t, lb.x, lb.y, lb.z || 3, lb.s || 1);
+        sp.position.x += s.x || 0;
+        sp.position.y += s.y || 0;
         sp.userData.fl = f.key;
         gLabels.add(sp);
         s._g.labels.push(sp);
@@ -256,6 +259,8 @@
     var pools = {};
     (s.labels || []).forEach(function (lb) {
       var sp = labelSprite(lb.t, lb.x, lb.y, lb.z || 3, lb.s || 1);
+      sp.position.x += s.x || 0;
+      sp.position.y += s.y || 0;
       gLabels.add(sp);
       s._g.labels.push(sp);
     });

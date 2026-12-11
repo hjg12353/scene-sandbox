@@ -11,9 +11,26 @@ import json
 from pathlib import Path
 
 
+def _resolve(base, rel):
+    """相对 site.json 解析；兼容带 buildings/ 前缀的旧写法；限制在项目目录内。"""
+    p = Path(str(rel))
+    if p.is_absolute():
+        raise ValueError(f"file 必须是相对路径：{rel}")
+    cand = (base / p)
+    if not cand.exists():
+        alt = base.parent / p
+        if alt.exists():
+            cand = alt
+    cand = cand.resolve()
+    root = base.resolve()
+    if root not in cand.parents and cand != root and root.parent not in cand.parents:
+        raise ValueError(f"file 越出项目目录：{rel}")
+    return cand
+
+
 def load(path):
     p = Path(path)
-    data = json.loads(p.read_text(encoding="utf-8"))
+    data = json.loads(p.read_text(encoding="utf-8-sig"))
 
     if "scenes" in data:
         return data
@@ -22,8 +39,8 @@ def load(path):
         scenes = []
         for b in data["buildings"]:
             if b.get("file"):
-                f = (p.parent / b["file"]).resolve()
-                s = json.loads(f.read_text(encoding="utf-8"))
+                f = _resolve(p.parent, b["file"])
+                s = json.loads(f.read_text(encoding="utf-8-sig"))
             else:
                 s = dict(b)
             s["x"] = b.get("x", s.get("x", 0.0))

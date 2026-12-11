@@ -57,12 +57,22 @@ def rings_of(data):
 
 
 def looks_geo(rings):
-    """粗略判断是不是经纬度。"""
-    for r in rings:
-        for x, y in r:
-            if abs(x) > 180.0 or abs(y) > 90.0:
-                return False
-    return True
+    """判断是不是经纬度坐标。
+
+    规则：超出 ±180/±90 → 米；跨度 >1.5° → 米（红线不会横跨上百公里）；
+    且必须落在常见经纬度范围（经度 >60 或纬度 >15），避免把以 0 为原点的
+    局部米坐标误判成经纬度。
+    """
+    pts = [p for r in rings for p in r]
+    if not pts:
+        return False
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    if max(abs(v) for v in xs) > 180.0 or max(abs(v) for v in ys) > 90.0:
+        return False
+    if (max(xs) - min(xs)) > 1.5 or (max(ys) - min(ys)) > 1.5:
+        return False
+    return min(xs) > 60.0 or min(ys) > 15.0
 
 
 def project(rings, geo):
@@ -207,4 +217,17 @@ def main():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    sys.exit(main())
+    try:
+        main()
+    except (FileNotFoundError, IsADirectoryError) as e:
+        print(f"[FAIL] 文件不存在：{getattr(e, 'filename', None) or e}")
+        sys.exit(1)
+    except json.JSONDecodeError as e:
+        print(f"[FAIL] JSON 解析失败：第 {e.lineno} 行第 {e.colno} 列 — {e.msg}")
+        sys.exit(1)
+    except RecursionError:
+        print("[FAIL] JSON 嵌套过深")
+        sys.exit(1)
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError) as e:
+        print(f"[FAIL] 数据格式不对：{type(e).__name__}: {e}")
+        sys.exit(1)
