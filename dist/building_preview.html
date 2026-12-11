@@ -1371,8 +1371,9 @@ D.floors.forEach(function (f) {
   flushPool(pool);
   if (f.key === 'B1') {
     f.units.forEach(function (u) {
-      g.add(box(u.x0, u.x1, u.y0, u.y0 + 0.12, f.z + 0.02, f.z + 0.05, MAT.line, true));
+      pushBox(pool, MAT.line, true, u.x0, u.x1, u.y0, u.y0 + 0.12, f.z + 0.02, f.z + 0.05);
     });
+    flushPool(pool);
   }
   f.cores.forEach(function (c) {
     var m = box(c.x0, c.x1, c.y0, c.y1, f.z, f.z + 4.5, std(c.c, 0.85));
