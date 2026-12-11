@@ -23,6 +23,7 @@ DIST = ROOT / "dist"
 C_PLATE = "#eef2e4"
 
 
+from paths import out_dir  # noqa: E402
 from scene_io import load, bounds as scene_bounds  # noqa: E402
 
 
@@ -309,7 +310,7 @@ def main():
         pl.d.text((W - 518, ly), "图例", font=font(15), fill=INK, anchor="lm")
         pl.legend(items, W - 518, ly + 30, cols=2)
 
-    out = Path(args.out) if args.out else (ROOT / "out" / f"{data['scenes'][0].get('id', 'scene')}_plan.png")
+    out = Path(args.out) if args.out else (out_dir() / f"{data['scenes'][0].get('id', 'scene')}_plan.png")
     p = pl.save(out)
     print(f"[OK] {p}  {p.stat().st_size // 1024} KB")
 

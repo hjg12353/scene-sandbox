@@ -11,6 +11,17 @@
 | 让 AI 帮我做 | `skills/scene-sandbox/`：自包含 skill，README 见 `skills/README.md` |
 | 进 Blender / 游戏引擎 | `kit/export_glb.py` |
 
+## 安装（命令行）
+
+```bash
+pip install .            # 本地安装（需要 pillow + numpy）
+scene-doctor             # 环境自检
+scene-plan   scene.json -o out/plan.png
+scene-viewer scene.json -o out/viewer.html
+scene-glb    scene.json -o out/model.glb
+scene-import 红线.geojson -o out/site.json
+```
+
 ## 安装（给 Agent 用）
 
 ```bash
@@ -22,7 +33,7 @@ cp -r skills/scene-sandbox .cursor/skills/
 ```
 
 然后对 Agent 说：「先跑 `python kit/doctor.py`，再按 `SKILL.md` 做一个 <你的场景>」。
-当前版本 **0.3.0**，变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前版本 **0.4.0**，变更见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ## 项目概况
 

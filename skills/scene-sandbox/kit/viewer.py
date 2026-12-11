@@ -13,9 +13,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
+from paths import out_dir, scene_asset, vendor  # noqa: E402
 from scene_io import load  # noqa: E402
 
 
@@ -34,11 +34,11 @@ def _render(tpl, mapping):
 
 
 def build(data, title=None):
-    three = (ROOT / "vendor/package/build/three.min.js").read_text(encoding="utf-8")
-    orbit = (ROOT / "vendor/package/examples/js/controls/OrbitControls.js").read_text(encoding="utf-8")
-    tpl = (HERE / "scene/template.html").read_text(encoding="utf-8")
-    app = (HERE / "scene/app.js").read_text(encoding="utf-8")
-    fly = (HERE / "scene/fly.js").read_text(encoding="utf-8")
+    three = vendor("package/build/three.min.js").read_text(encoding="utf-8")
+    orbit = vendor("package/examples/js/controls/OrbitControls.js").read_text(encoding="utf-8")
+    tpl = scene_asset("template.html").read_text(encoding="utf-8")
+    app = scene_asset("app.js").read_text(encoding="utf-8")
+    fly = scene_asset("fly.js").read_text(encoding="utf-8")
 
     scenes = data.get("scenes", [])
     name = title or (scenes[0].get("name") if len(scenes) == 1 else "多场景总图") or "场景沙盘"
@@ -69,7 +69,7 @@ def main():
     data = load(args.scene)
     html, name = build(data)
     sid = data["scenes"][0].get("id", "scene") if len(data["scenes"]) == 1 else "site"
-    out = Path(args.out) if args.out else (ROOT / "out" / f"{sid}.html")
+    out = Path(args.out) if args.out else (out_dir() / f"{sid}.html")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
     print(f"[OK] {out}  {out.stat().st_size // 1024} KB  ·  {name}")

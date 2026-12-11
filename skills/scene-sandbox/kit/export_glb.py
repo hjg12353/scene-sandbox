@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
+from paths import out_dir  # noqa: E402
 from scene_io import load  # noqa: E402
 
 
@@ -559,7 +560,7 @@ def main():
 
     data = load(args.scene)
     sid = data["scenes"][0].get("id", "scene") if len(data["scenes"]) == 1 else "site"
-    out = Path(args.out) if args.out else (ROOT / "out" / f"{sid}.glb")
+    out = Path(args.out) if args.out else (out_dir() / f"{sid}.glb")
     info = export(data, out)
     print(f"[OK] {info['path']}  {info['bytes'] / 1024:.0f} KB · "
           f"{info['vertices']:,} 顶点 · {info['triangles']:,} 三角面 · {info['materials']} 材质")

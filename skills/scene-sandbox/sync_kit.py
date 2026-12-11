@@ -15,7 +15,6 @@ ROOT = SKILL.parent.parent
 
 PAIRS = [
     ("kit", "kit"),
-    ("vendor", "vendor"),
     ("examples/minimal", "examples/minimal"),
     ("examples/site", "examples/site"),
     ("examples/multifloor", "examples/multifloor"),
@@ -62,6 +61,9 @@ def check():
 
 
 def sync():
+    stale = SKILL / "vendor"
+    if stale.exists():
+        shutil.rmtree(stale)
     for src_rel, dst_rel in PAIRS:
         src, dst = ROOT / src_rel, SKILL / dst_rel
         if not src.exists():

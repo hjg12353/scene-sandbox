@@ -1,5 +1,12 @@
 ﻿# CHANGELOG
 
+## 0.4.0 — 2026-12-12
+
+- 打包：`pip install .` 安装为 `scene-kit`，提供 `scene-doctor / scene-validate / scene-plan / scene-viewer / scene-glb / scene-import` 六个命令
+- `kit/paths.py`：仓库布局与安装布局都能找到 vendor / scene / examples
+- 包内自带最小示例与 three.js，安装后无需克隆仓库
+- 新增 `kit/doctor.py` 环境自检
+
 ## 0.3.0 — 2026-12-12
 
 - 新增 `kit/normalize.py`：tools 方言（env/roofItems/columns/…）归一成 primitives，kit 可直接出商城的蓝图/查看器/GLB

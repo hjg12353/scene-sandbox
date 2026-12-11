@@ -7,6 +7,23 @@
 
 不绑定内容：商城、体育馆、公园、学校、医院、展馆、厂区……只是换掉 `scene.json` 里的坐标和构件。
 
+## 两种用法
+
+**仓库里：**
+
+```bash
+python kit/doctor.py
+python kit/plan.py examples/minimal/scene.json -o out/plan.png
+```
+
+**pip 安装后：**
+
+```bash
+pip install .
+scene-doctor
+scene-plan examples/minimal/scene.json -o out/plan.png
+```
+
 ## 三步上手
 
 ```bash

@@ -162,7 +162,22 @@ def test_reproducible():
     assert digest() == h1, "连续两次生成结果不一致"
 
 
-# ---------------------------------------------------------------- 10. 生成
+# ---------------------------------------------------------------- 10. vendor 副本
+def test_vendor_copy():
+    """kit/vendor 是打包用的副本，必须和根目录 vendor 一致。"""
+    import hashlib
+
+    def h(p):
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+
+    for rel in ("package/build/three.min.js", "package/examples/js/controls/OrbitControls.js"):
+        a = ROOT / "vendor" / rel
+        b = ROOT / "kit/vendor" / rel
+        assert b.exists(), f"缺少 kit/vendor/{rel}"
+        assert h(a) == h(b), f"kit/vendor/{rel} 与 vendor/{rel} 不一致"
+
+
+# ---------------------------------------------------------------- 11. 生成
 def test_generate():
     for tool in ("tools/gen_mall_v3.py", "tools/gen_sports_center.py",
                  "tools/gen_park_plaza.py", "tools/gen_site.py"):
@@ -181,6 +196,7 @@ def main():
     check("kit 能读 tools 方言", test_normalize_mall)
     check("边界输入不崩", test_edge_inputs)
     check("产物可复现", test_reproducible)
+    check("vendor 副本一致", test_vendor_copy)
     check("生成器可运行", test_generate)
     print()
     if FAILS:

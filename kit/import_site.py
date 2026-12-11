@@ -207,7 +207,7 @@ def main():
         "primitives": prims,
     }
 
-    out = Path(args.out) if args.out else (ROOT / "out" / f"{sid}.json")
+    out = Path(args.out) if args.out else (out_dir() / f"{sid}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(scene, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"[OK] {out}  {W:.0f}×{D:.0f}m · {len(rings)} 个地块 · 用地 {area:,.0f}㎡")
