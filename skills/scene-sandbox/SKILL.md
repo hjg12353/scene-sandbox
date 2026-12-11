@@ -11,10 +11,11 @@ description: 用一份场景描述（scene.json）产出可评审的三维沙盘
 ## 先确认环境
 
 ```bash
-python -c "import PIL, numpy; print('ok')"     # 需要 Pillow + numpy
+python kit/doctor.py     # 一次检查：Python / Pillow / numpy / three.js / 示例
 ```
 
-没有依赖就先装：`pip install pillow numpy`。整个流程**离线**，不需要联网、不需要起服务器。
+缺什么它会直接给安装命令（一般是 `pip install pillow numpy`）。
+整个流程**离线**，不需要联网、不需要起服务器。
 
 ## 五步流程
 

@@ -1,0 +1,27 @@
+﻿# CHANGELOG
+
+## 0.3.0 — 2026-12-12
+
+- 新增 `kit/normalize.py`：tools 方言（env/roofItems/columns/…）归一成 primitives，kit 可直接出商城的蓝图/查看器/GLB
+- 蓝图带洞多边形改为图层合成，修掉「用底色擦洞吃掉下层」的 N1
+- mall 查看器材质缓存 + 停车场标线合批：4,159 → 380（全部）/ 121（1F）
+- validate 增加 tools 方言字段校验（改坏 env/roofItems/columns 会报错）
+- CLI 边界兜底（顶层数组、`--size 0x0`、深嵌套）与退出码修复
+- 新增 `tests/run.py`（10 项）与 `.github/workflows/ci.yml`
+- README 改为三入口（看效果 / 做场景 / 让 AI 做 / 进引擎）
+
+## 0.2.0 — 2026-12-11
+
+- GLB 三角化从耳切改为水平梯形分解：多边形面积 100% 覆盖，洞正确扣除
+- 修复 `buildings/site.json` 路径双前缀；`scene_io` 增加根目录约束
+- 修复单文件 HTML 注入与占位符二次替换
+- 修复红线局部米坐标被误判为经纬度
+- 多场景标签偏移、指标面板分支、图例覆盖 primitives
+- 单栋查看器合批：体育 4,159→196、公园 1,060→138
+- 补 LICENSE (MIT)、`.gitattributes`、skill 自包含打包
+
+## 0.1.0 — 2026-12-10
+
+- 初始版本：商城 / 体育中心 / 公园广场三维沙盘、蓝图、多建筑总图
+- `kit/`：scene.json → 蓝图 / 查看器 / GLB
+- `skills/scene-sandbox/`：Agent skill
