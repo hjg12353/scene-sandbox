@@ -145,6 +145,63 @@ def check_prim(rep, where, p, strict):
             rep.err(where + ".z", "缺少或不是数字")
 
 
+def _box_fields(rep, where, o, keys):
+    for k in keys:
+        if not num(o.get(k)):
+            rep.err(where + "." + k, "缺少或不是数字")
+            return False
+    return True
+
+
+def check_tools(rep, d, where):
+    """tools 方言：env / roofItems / columns / corridors / ducts / escalators / site 等。"""
+    n = 0
+    for key in ("env", "roofItems"):
+        for i, o in enumerate(d.get(key) or []):
+            n += 1
+            w = f"{where}.{key}[{i}]"
+            if not isinstance(o, dict):
+                rep.err(w, "应为对象")
+                continue
+            if _box_fields(rep, w, o, ("x0", "x1", "y0", "y1", "z0", "z1")):
+                if o["x1"] <= o["x0"] or o["y1"] <= o["y0"] or o["z1"] <= o["z0"]:
+                    rep.err(w, "尺寸退化")
+            if o.get("c") and not hex_color(o.get("c")):
+                rep.err(w + ".c", "颜色应为 #RRGGBB")
+    for key in ("corridors", "ducts"):
+        for i, o in enumerate(d.get(key) or []):
+            n += 1
+            w = f"{where}.{key}[{i}]"
+            if not isinstance(o, dict):
+                rep.err(w, "应为对象")
+                continue
+            zk = "z" if key == "corridors" else None
+            if zk:
+                if not num(o.get(zk)):
+                    rep.err(w + ".z", "缺少或不是数字")
+            else:
+                _box_fields(rep, w, o, ("z0", "z1"))
+            check_rect(rep, w, [o.get("x0"), o.get("x1"), o.get("y0"), o.get("y1")])
+    for i, o in enumerate(d.get("columns") or []):
+        n += 1
+        w = f"{where}.columns[{i}]"
+        if not isinstance(o, dict) or not num(o.get("x")) or not num(o.get("y")):
+            rep.err(w, "应为 {x,y}")
+    for i, o in enumerate(d.get("escalators") or []):
+        n += 1
+        w = f"{where}.escalators[{i}]"
+        if not isinstance(o, dict):
+            rep.err(w, "应为对象")
+            continue
+        _box_fields(rep, w, o, ("x0", "x1", "ybot", "ytop", "zbot", "ztop"))
+    site = d.get("site")
+    if isinstance(site, dict):
+        for k in ("W", "D"):
+            if site.get(k) is not None and not num(site.get(k)):
+                rep.err("site." + k, "应为数字")
+    return n
+
+
 def check_floor(rep, where, f, strict, keys):
     if not isinstance(f, dict):
         rep.err(where, "楼层应为对象")
@@ -174,6 +231,15 @@ def check_floor(rep, where, f, strict, keys):
             check_rect(rep, f"{where}.cores[{i}]", [c.get("x0"), c.get("x1"), c.get("y0"), c.get("y1")])
         else:
             rep.err(f"{where}.cores[{i}]", "应为 [名称, 矩形, 颜色]")
+    for key in ("pax", "goods"):
+        for i, line in enumerate(f.get(key) or []):
+            if not (isinstance(line, list) and len(line) >= 2 and
+                    all(isinstance(pt, (list, tuple)) and len(pt) == 2 and
+                        all(num(v) for v in pt) for pt in line)):
+                rep.err(f"{where}.{key}[{i}]", "应为 [[x,y], ...] 折线")
+    for i, fac in enumerate(f.get("facades") or []):
+        if not isinstance(fac, dict):
+            rep.err(f"{where}.facades[{i}]", "应为对象")
     for i, lb in enumerate(f.get("labels") or []):
         if not isinstance(lb, dict) or not isinstance(lb.get("t"), str):
             rep.err(f"{where}.labels[{i}]", "应为 {t,x,y,z,s}")
@@ -203,7 +269,10 @@ def check_scene(rep, s, strict):
         rep.err(where + ".primitives", "应为数组")
     for i, p in enumerate(prims):
         check_prim(rep, f"{where}.primitives[{i}]", p, strict)
-    return {"where": where, "prims": len(prims), "floors": len(floors), "keys": sorted(keys)}
+    tools_n = check_tools(rep, s, where)
+    units = sum(len(f.get("units") or []) for f in floors)
+    return {"where": where, "prims": len(prims) + tools_n + units,
+            "floors": len(floors), "keys": sorted(keys)}
 
 
 def main():

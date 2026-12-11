@@ -1,0 +1,146 @@
+# -*- coding: utf-8 -*-
+"""回归测试：把分析报告里踩过的坑固化成断言。
+
+    python tests/run.py
+
+不依赖 pytest；每个用例失败都会打印原因并返回非 0，可直接接 CI。
+"""
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "kit"))
+sys.path.insert(0, str(ROOT / "tools"))
+
+FAILS = []
+
+
+def check(name, fn):
+    try:
+        fn()
+        print(f"  OK   {name}")
+    except AssertionError as e:
+        FAILS.append((name, str(e)))
+        print(f"  FAIL {name}: {e}")
+    except Exception as e:  # noqa: BLE001
+        FAILS.append((name, f"{type(e).__name__}: {e}"))
+        print(f"  ERR  {name}: {type(e).__name__}: {e}")
+
+
+def run(args, **kw):
+    return subprocess.run([sys.executable] + args, cwd=ROOT, capture_output=True,
+                          text=True, encoding="utf-8", errors="replace", **kw)
+
+
+# ---------------------------------------------------------------- 1. 校验
+def test_validate_all():
+    bad = []
+    for f in sorted((ROOT / "buildings").glob("*.json")):
+        r = run(["kit/validate.py", str(f), "--quiet"])
+        if r.returncode != 0:
+            bad.append(f.name)
+    assert not bad, f"校验失败：{bad}"
+
+
+# ---------------------------------------------------------------- 2. 方言覆盖
+def test_dialect_caught():
+    """tools 方言字段写坏必须报错（之前 validate 完全看不见 env/roofItems）。"""
+    d = json.loads((ROOT / "buildings/mall_20000.json").read_text(encoding="utf-8"))
+    d["env"][0]["x1"] = "这不是数字"
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "bad.json"
+        p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        r = run(["kit/validate.py", str(p), "--quiet"])
+        assert r.returncode != 0, "env 写坏却校验通过"
+
+
+# ---------------------------------------------------------------- 3. GLB 面积
+def test_glb_area():
+    import export_glb as E
+
+    def area(pts):
+        s = 0.0
+        for i in range(len(pts)):
+            x0, y0 = pts[i]
+            x1, y1 = pts[(i + 1) % len(pts)]
+            s += x0 * y1 - x1 * y0
+        return abs(s) / 2
+
+    for name in ("sports_center.json", "park_plaza.json"):
+        d = json.loads((ROOT / "buildings" / name).read_text(encoding="utf-8"))
+        for p in d["primitives"]:
+            if p.get("t") != "poly":
+                continue
+            o = [(x, y) for x, y in p["outer"]]
+            holes = p.get("holes") or []
+            expect = area(o) - sum(area([(x, y) for x, y in h]) for h in holes)
+            geo = E.poly_geo(o, p.get("z", 0), p.get("th", 0) or 0, holes)
+            assert geo is not None, f"{name} 有 poly 三角化失败"
+            pos, _n, idx = geo
+            got = 0.0
+            for k in range(0, len(idx), 3):
+                got += area([tuple(pos[idx[k]][:2]), tuple(pos[idx[k + 1]][:2]),
+                             tuple(pos[idx[k + 2]][:2])])
+            assert abs(got - expect) < max(0.5, expect * 0.005), \
+                f"{name} poly 面积不符：{got:.1f} vs {expect:.1f}"
+
+
+# ---------------------------------------------------------------- 4. 注入
+def test_injection():
+    import viewer
+    bad = "</script><script>alert(1)</script>"
+    data = {"site": {"W": 50, "H": 50},
+            "scenes": [{"id": "x", "name": bad, "W": 50, "D": 50,
+                        "labels": [{"t": "%%APP%%", "x": 1, "y": 1}],
+                        "floors": [], "primitives": []}]}
+    html, _ = viewer.build(data)
+    assert bad not in html, "标题未转义"
+    assert "%%APP%%" in html, "数据里的占位符被二次展开"
+    assert "</script><script>" not in html, "script 块可被闭合"
+
+
+# ---------------------------------------------------------------- 5. 红色坐标
+def test_looks_geo():
+    import import_site as I
+    assert not I.looks_geo([[(0, 0), (100, 0), (100, 80), (0, 80)]]), "局部米被判成经纬度"
+    assert I.looks_geo([[(121.47, 31.23), (121.48, 31.23), (121.48, 31.24)]]), "经纬度被判成米"
+
+
+# ---------------------------------------------------------------- 6. site.json
+def test_site_resolves():
+    from scene_io import load
+    data = load(ROOT / "buildings/site.json")
+    assert len(data["scenes"]) == 3, f"只读到 {len(data['scenes'])} 个场景"
+
+
+# ---------------------------------------------------------------- 7. 生成
+def test_generate():
+    for tool in ("tools/gen_mall_v3.py", "tools/gen_sports_center.py",
+                 "tools/gen_park_plaza.py", "tools/gen_site.py"):
+        r = run([tool])
+        assert r.returncode == 0, f"{tool} 失败：{r.stderr[-300:]}"
+
+
+def main():
+    print("回归测试")
+    check("校验全部模块", test_validate_all)
+    check("方言字段写坏能查出", test_dialect_caught)
+    check("GLB 三角化面积", test_glb_area)
+    check("HTML 注入", test_injection)
+    check("红线坐标判定", test_looks_geo)
+    check("site.json 解析", test_site_resolves)
+    check("生成器可运行", test_generate)
+    print()
+    if FAILS:
+        print(f"失败 {len(FAILS)} 项")
+        return 1
+    print("全部通过")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())

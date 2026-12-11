@@ -51,14 +51,25 @@ fill.position.set(260, 180, 150);
 fill.target.position.set(71.4, 71.4, 0);
 scene.add(fill); scene.add(fill.target);
 
+var STDS = {}, FLATS = {};
 function std(c, r) {
-  return new THREE.MeshStandardMaterial({ color: c, roughness: r === undefined ? 0.9 : r, metalness: 0.02 });
+  var k = c + '_' + (r === undefined ? 0.9 : r);
+  if (!STDS[k]) {
+    var m = new THREE.MeshStandardMaterial({ color: c, roughness: r === undefined ? 0.9 : r, metalness: 0.02 });
+    m.color.convertSRGBToLinear();
+    STDS[k] = m;
+  }
+  return STDS[k];
 }
 function flat(c, op) {
-  var m = new THREE.MeshBasicMaterial({ color: c, transparent: op < 1, opacity: op,
-    side: THREE.DoubleSide, depthWrite: false });
-  m.color.convertSRGBToLinear();
-  return m;
+  var k = c + '_' + op;
+  if (!FLATS[k]) {
+    var m = new THREE.MeshBasicMaterial({ color: c, transparent: op < 1, opacity: op,
+      side: THREE.DoubleSide, depthWrite: false });
+    m.color.convertSRGBToLinear();
+    FLATS[k] = m;
+  }
+  return FLATS[k];
 }
 var MAT = {
   slab: std(0xc7c9cb, 0.95),

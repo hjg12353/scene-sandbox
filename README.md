@@ -125,6 +125,15 @@ python skills/scene-sandbox/sync_kit.py --check   # 检查 skill 里的 kit 是�
 
 见 [`docs/building_schema.md`](docs/building_schema.md)：`primitive` 支持 `box` / `poly` / `cyl` / `ring`，楼层支持 `autoSlab`、`slabRects`、`facades`，构件可带 `layer`（图层）与 `fl`（楼层）。
 
+## 测试
+
+```powershell
+python kit/selftest.py     # 套件 7 步自检
+python tests/run.py        # 回归测试（校验/方言/GLB 面积/注入/坐标/生成）
+```
+
+CI 配置在 `.github/workflows/ci.yml`。
+
 ## 规模
 
 | 部分 | 规模 |

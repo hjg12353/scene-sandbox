@@ -106,7 +106,8 @@ python kit/plan.py scene.json --size 3000x2000     # 画布尺寸
 ## 自检
 
 ```bash
-python kit/selftest.py
+python kit/selftest.py     # 套件流程：生成 → 校验 → 蓝图 → 查看器 → 分层图 → GLB → 红线
+python tests/run.py        # 仓库回归测试（含方言字段、GLB 面积、注入）
 ```
 
 校验 → 蓝图 → 查看器 → 红线导入 全流程跑一遍，失败返回码非 0（可接 CI）。

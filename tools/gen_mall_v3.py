@@ -9,6 +9,7 @@ import sys
 from paths import ROOT, DIST
 from mall.data import DATA
 from mall.preview import TEMPLATE, APP_JS
+from viewer_common import FLY_JS
 
 
 def main():
@@ -19,7 +20,8 @@ def main():
             .replace("%%THREE%%", three)
             .replace("%%ORBIT%%", orbit)
             .replace("%%DATA%%", data_js)
-            .replace("%%APP%%", APP_JS))
+            .replace("%%APP%%", APP_JS)
+            .replace("%%FLY%%", FLY_JS))
     out = DIST / "building_preview.html"
     out.write_text(html, encoding="utf-8")
     zones = sum(len(f["zones"]) for f in DATA["floors"])
