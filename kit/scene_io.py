@@ -30,7 +30,7 @@ def _resolve(base, rel):
 
 def load(path):
     p = Path(path)
-    data = json.loads(p.read_text(encoding="utf-8"))
+    data = json.loads(p.read_text(encoding="utf-8-sig"))
 
     if "scenes" in data:
         return data
@@ -40,7 +40,7 @@ def load(path):
         for b in data["buildings"]:
             if b.get("file"):
                 f = _resolve(p.parent, b["file"])
-                s = json.loads(f.read_text(encoding="utf-8"))
+                s = json.loads(f.read_text(encoding="utf-8-sig"))
             else:
                 s = dict(b)
             s["x"] = b.get("x", s.get("x", 0.0))

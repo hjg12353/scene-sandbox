@@ -18,7 +18,7 @@
   "name": "体育中心",
   "W": 240.0,
   "D": 160.0,
-  "x": 310.0,
+  "x": 300.0,
   "y": 80.0,
   "roofZ": 0.0,
   "roofHole": [],
@@ -249,7 +249,7 @@
   "name": "体育中心",
   "W": 240.0,
   "D": 160.0,
-  "x": 310.0,
+  "x": 300.0,
   "y": 80.0,
   "roofZ": 0.0,
   "floors": [ ... 1F / 2F ... ],
@@ -291,5 +291,5 @@ python gen_site.py              # → site_preview.html + site.json（含体育�
 
 商城、体育中心、公园/广场在同一个 `site_preview.html` 里，分别位于 `(40,80)`、`(300,80)`、`(40,240)`；总图 740×520m。
 
-公园/广场模块 `park_plaza`：W=660、D=260，`primitives` 全部带 `layer`（ground/lawn/water/plaza/pav/play/tree/light/extra），单栋查看器 `park_preview.html` 的图层开关按它分组；总图里用 `?noshadow=1` 可在弱显卡下关闭阴影。
+公园/广场模块 `park_plaza`：W=660、D=260，`primitives` 全部带 `layer`（ground/lawn/water/plaza/pav/play/tree/light/extra），单栋查看器 `park_preview.html` 的图层开关按它分组；总图里用 `?shadow=1`（开阴影；默认关） 可在弱显卡下关闭阴影。
 

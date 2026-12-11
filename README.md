@@ -143,4 +143,4 @@ python skills/scene-sandbox/sync_kit.py --check   # 检查 skill 里的 kit 是�
 
 ## License
 
-待定（开源前确定）。
+代码：[MIT](LICENSE)。案例内容（蓝图、截图、方案数据）建议单独标注 CC BY-NC 4.0。

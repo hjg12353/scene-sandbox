@@ -218,7 +218,7 @@ def main():
         print(f"[FAIL] 文件不存在：{path}")
         return 1
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as e:
         print(f"[FAIL] JSON 解析失败：第 {e.lineno} 行第 {e.colno} 列 — {e.msg}")
         return 1
@@ -246,7 +246,7 @@ def main():
                 rep.err(f"buildings[{i}].file", f"找不到 {fp}")
                 continue
             try:
-                s = json.loads(fp.read_text(encoding="utf-8"))
+                s = json.loads(fp.read_text(encoding="utf-8-sig"))
             except json.JSONDecodeError as e:
                 rep.err(f"buildings[{i}].file", f"JSON 解析失败：{e.msg}")
                 continue

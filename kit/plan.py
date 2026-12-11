@@ -8,6 +8,7 @@
   · 总图：{site:{W,H}, buildings:[{file:"a.json", x,y}, ...]}（相对 site.json 解析）
 """
 import argparse
+import json
 import math
 import sys
 from pathlib import Path
@@ -302,4 +303,17 @@ def main():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    main()
+    try:
+        main()
+    except (FileNotFoundError, IsADirectoryError) as e:
+        print(f"[FAIL] 文件不存在：{getattr(e, 'filename', None) or e}")
+        sys.exit(1)
+    except json.JSONDecodeError as e:
+        print(f"[FAIL] JSON 解析失败：第 {e.lineno} 行第 {e.colno} 列 — {e.msg}")
+        sys.exit(1)
+    except RecursionError:
+        print("[FAIL] JSON 嵌套过深")
+        sys.exit(1)
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError) as e:
+        print(f"[FAIL] 数据格式不对：{type(e).__name__}: {e}")
+        sys.exit(1)
