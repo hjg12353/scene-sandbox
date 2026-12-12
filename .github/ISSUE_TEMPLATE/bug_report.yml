@@ -1,0 +1,40 @@
+﻿name: Bug report
+description: 报告一个可以复现的问题
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 运行 `cat VERSION` 或 `pip show scene-kit` 的输出
+      placeholder: "0.4.1"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 期望的结果 vs 实际的结果
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      description: 尽量给出命令与最小 scene.json（不要贴 1MB 的 HTML）
+      placeholder: |
+        1. python kit/plan.py out/scene.json
+        2. 看到 ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: 校验/报错输出
+      description: `python kit/validate.py out/scene.json` 的结果、控制台报错
+      render: shell
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      placeholder: "Windows 11 / Python 3.9.13 / Pillow 9.2 / numpy 1.21"

@@ -203,4 +203,4 @@ CI 配置在 `.github/workflows/ci.yml`。
 
 ## License
 
-代码：[MIT](LICENSE)。案例内容（蓝图、截图、方案数据）建议单独标注 CC BY-NC 4.0。
+代码：[MIT](LICENSE)。第三方组件（three.js r128，MIT）声明见 [NOTICE.md](NOTICE.md)。案例内容（蓝图、截图、方案数据）建议单独标注 CC BY-NC 4.0。

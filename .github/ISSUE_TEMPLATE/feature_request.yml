@@ -1,0 +1,23 @@
+﻿name: Feature request
+description: 建议一个新能力
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你遇到什么问题
+      description: 描述场景，而不是直接给方案
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你希望怎么做
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 定位检查
+      description: 本项目定位是"一份 JSON → 蓝图 + 离线沙盘 + GLB"，不装服务、不联网
+      options:
+        - label: 这个需求不依赖服务器/在线服务
+        - label: 这个需求不引入新的重量级依赖（如 IFC 解析、3D Tiles）

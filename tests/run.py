@@ -178,7 +178,14 @@ def test_vendor_copy():
         assert h(a) == h(b), f"skill 副本与 kit/vendor/{rel} 不一致"
 
 
-# ---------------------------------------------------------------- 11. 生成
+# ---------------------------------------------------------------- 11. skill 同步
+def test_skill_sync():
+    """skills/ 里的 kit 必须与仓库 kit 一致（分发用副本不能漂移）。"""
+    r = run(["skills/scene-sandbox/sync_kit.py", "--check"])
+    assert r.returncode == 0, f"skill 与仓库不一致：{(r.stdout or '').strip()[-200:]}"
+
+
+# ---------------------------------------------------------------- 12. 生成
 def test_generate():
     for tool in ("tools/gen_mall_v3.py", "tools/gen_sports_center.py",
                  "tools/gen_park_plaza.py", "tools/gen_site.py"):
@@ -198,6 +205,7 @@ def main():
     check("边界输入不崩", test_edge_inputs)
     check("产物可复现", test_reproducible)
     check("vendor 副本一致", test_vendor_copy)
+    check("skill 与仓库同步", test_skill_sync)
     check("生成器可运行", test_generate)
     print()
     if FAILS:
