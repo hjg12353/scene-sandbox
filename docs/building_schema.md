@@ -1,4 +1,4 @@
-﻿# 建筑模块 JSON 格式（多建筑总图）
+# 建筑模块 JSON 格式（多建筑总图）
 
 多建筑总图查看器：`dist/site_preview.html`
 默认建筑：`buildings/mall_20000.json`（商城）、`buildings/sports_center.json`（体育中心）、`buildings/park_plaza.json`（公园 + 活力广场）

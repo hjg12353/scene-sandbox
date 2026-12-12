@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """入口：体育中心 3D（模块 JSON + 单栋查看器）
 
 python tools/gen_sports_center.py

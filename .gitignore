@@ -10,3 +10,4 @@ _acl_report/
 *.bak
 .DS_Store
 Thumbs.db
+build_dist/

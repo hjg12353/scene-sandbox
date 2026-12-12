@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """入口：公园 + 活力广场 3D（模块 JSON + 单栋查看器）
 
 python tools/gen_park_plaza.py

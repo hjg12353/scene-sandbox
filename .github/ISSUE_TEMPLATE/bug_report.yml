@@ -1,4 +1,4 @@
-﻿name: Bug report
+name: Bug report
 description: 报告一个可以复现的问题
 labels: ["bug"]
 body:

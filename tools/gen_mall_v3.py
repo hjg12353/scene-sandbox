@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """入口：商城 3D → dist/building_preview.html
 
 python tools/gen_mall_v3.py
