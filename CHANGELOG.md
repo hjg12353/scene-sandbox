@@ -1,12 +1,17 @@
 # CHANGELOG
 
+## 0.4.6 — 2026-12-12
+
+- 补全 0.4.5 漏改的文档：`references/commands.md`（5 处）、`kit/README.md`（7 处）、`kit/spec.md`
+- `scene-import` 的「下一步」提示改为 `out/<id>/plan.png`
+- 新增回归测试第 14 项：文档里的 `-o` 路径必须是 `out/<场景>/`，防止这类漂移再发生
+- 0.4.5 的 skill 包里 commands.md 仍是旧约定，请用 0.4.6 的包
+
 ## 0.4.5 — 2026-12-12
 
 - 输出约定改为「一个场景一个目录」：`out/<场景id>/{scene.json, plan.png, viewer.html, model.glb}`
   —— 之前 SKILL.md 写死 `out/site.json`，第二个场景会覆盖第一个
-- SKILL.md、4 张 recipes、references/commands.md、kit/README.md、kit/spec.md、README 全部同步
-- `scene-import` 的「下一步」提示改为 `out/<id>/plan.png`
-- 新增回归测试第 14 项：文档里的 `-o` 路径必须是 `out/<场景>/`，防止这类漂移再发生
+- SKILL.md、4 张 recipes、README 快速开始同步更新
 
 ## 0.4.4 — 2026-12-12
 

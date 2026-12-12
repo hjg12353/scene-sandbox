@@ -62,7 +62,7 @@ python tools/build_skill.py # 本地打一个 skill 包到 out/
 ```
 
 然后对 Agent 说：「先跑 `python kit/doctor.py`，再按 `SKILL.md` 做一个 <你的场景>」。
-当前版本 **0.4.5**，变更见 [`CHANGELOG.md`](https://github.com/hjg12353/scene-sandbox/blob/main/CHANGELOG.md)。
+当前版本 **0.4.6**，变更见 [`CHANGELOG.md`](https://github.com/hjg12353/scene-sandbox/blob/main/CHANGELOG.md)。
 
 ## 项目概况
 
