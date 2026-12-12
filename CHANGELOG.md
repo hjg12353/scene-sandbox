@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.4.5 — 2026-12-12
+
+- 输出约定改为「一个场景一个目录」：`out/<场景id>/{scene.json, plan.png, viewer.html, model.glb}`
+  —— 之前 SKILL.md 写死 `out/site.json`，第二个场景会覆盖第一个
+- SKILL.md、4 张 recipes、README 快速开始同步更新
+
 ## 0.4.4 — 2026-12-12
 
 - 修复 `scene-import` 不认 UTF-8 BOM 的输入（Windows 记事本 / PowerShell / QGIS 导出的 GeoJSON 常见）

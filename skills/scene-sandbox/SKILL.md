@@ -19,22 +19,35 @@ python kit/doctor.py     # 一次检查：Python / Pillow / numpy / three.js / �
 
 ## 五步流程
 
+**输出约定：每个场景一个目录 `out/<场景id>/`，固定四个文件**（把 `my-site` 换成你的场景名）：
+
+```
+out/my-site/
+├── scene.json      # 场景数据
+├── plan.png        # 蓝图
+├── viewer.html     # 离线查看器
+└── model.glb       # GLB
+```
+
 ```bash
-# 1) 有红线就先导入；没有就从坐标开始写 scene.json
-python kit/import_site.py 用地.geojson -o out/site.json --name "项目名"
+# 1) 有红线就先导入；没有就直接写 scene.json
+python kit/import_site.py 用地.geojson -o out/my-site/scene.json --name "项目名"
 
 # 2) 校验（写错了会指出具体字段，别跳过）
-python kit/validate.py out/site.json
+python kit/validate.py out/my-site/scene.json
 
 # 3) 蓝图：单层 / 分层平面图（多楼层自动）
-python kit/plan.py out/site.json -o out/plan.png --dims --grid 20
+python kit/plan.py out/my-site/scene.json -o out/my-site/plan.png --dims --grid 20
 
 # 4) 离线查看器（单文件，双击可开）
-python kit/viewer.py out/site.json -o out/viewer.html
+python kit/viewer.py out/my-site/scene.json -o out/my-site/viewer.html
 
 # 5) GLB（Blender / Unreal / Unity / three.js）
-python kit/export_glb.py out/site.json -o out/scene.glb
+python kit/export_glb.py out/my-site/scene.json -o out/my-site/model.glb
 ```
+
+**不要**把所有场景都写成 `out/site.json`、`out/plan.png`——第二个场景会覆盖第一个。
+一个场景一个目录，目录名就是场景名。
 
 kit 的位置：本 skill 的 `kit/` 目录（自包含，不依赖原仓库）。
 如果用户的项目里已经有 `kit/`，直接用项目里的，别复制。
@@ -51,7 +64,7 @@ kit 的位置：本 skill 的 `kit/` 目录（自包含，不依赖原仓库）�
 ## 上下文纪律（很重要）
 
 - 一次只读**一个** reference 或 recipe，不要全读
-- **不要读**生成的 `out/*.html`（单文件 600KB+），验证靠运行命令 + 看截图
+- **不要读**生成的 `out/**/*.html`（单文件 600KB+），验证靠运行命令 + 看截图
 - 改代码前先 `grep` 定位，不整文件读
 - `out/` 是生成物，不要提交
 

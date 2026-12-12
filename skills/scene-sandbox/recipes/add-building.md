@@ -29,8 +29,8 @@ for (x0,x1,y0,y1) in [(70,110.4,30,30.4),(70,110.4,53.6,54),(70,70.4,30,54),(110
 ## 4. 验证
 
 ```bash
-python kit/validate.py out/scene.json
-python kit/plan.py out/scene.json -o out/plan.png
+python kit/validate.py out/my-site/scene.json
+python kit/plan.py out/my-site/scene.json -o out/my-site/plan.png
 ```
 
 分层平面图里新楼层应出现在对应格子，面积数字要合理。

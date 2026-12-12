@@ -16,7 +16,7 @@ m.path([(6, 6), (40, 6), (40, 26)], 3.0, "#e9dcc4", "site") # 道路
 m.tree(100, 50, 2.6, 4.5)                                   # 树
 ```
 
-写入 scene.json 时把 `"primitives": m.prims`、`"slab": false` 带上。
+写入 `out/my-site/scene.json` 时把 `"primitives": m.prims`、`"slab": false` 带上。
 
 ## 3. 加楼层区域
 
@@ -26,9 +26,9 @@ m.tree(100, 50, 2.6, 4.5)                                   # 树
 ## 4. 校验 + 出图
 
 ```bash
-python kit/validate.py out/scene.json
-python kit/plan.py out/scene.json -o out/plan.png --dims
-python kit/viewer.py out/scene.json -o out/viewer.html
+python kit/validate.py out/my-site/scene.json
+python kit/plan.py out/my-site/scene.json -o out/my-site/plan.png --dims
+python kit/viewer.py out/my-site/scene.json -o out/my-site/viewer.html
 ```
 
 ## 注意

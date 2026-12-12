@@ -62,7 +62,7 @@ python tools/build_skill.py # 本地打一个 skill 包到 out/
 ```
 
 然后对 Agent 说：「先跑 `python kit/doctor.py`，再按 `SKILL.md` 做一个 <你的场景>」。
-当前版本 **0.4.4**，变更见 [`CHANGELOG.md`](https://github.com/hjg12353/scene-sandbox/blob/main/CHANGELOG.md)。
+当前版本 **0.4.5**，变更见 [`CHANGELOG.md`](https://github.com/hjg12353/scene-sandbox/blob/main/CHANGELOG.md)。
 
 ## 项目概况
 
@@ -162,16 +162,16 @@ python tools/gen_site.py           # 三栋总图（读上面三个模块）
 ```powershell
 python examples/minimal/make_scene.py            # 生成 scene.json
 python kit/validate.py examples/minimal/scene.json   # 校验
-python kit/plan.py   examples/minimal/scene.json -o out/minimal_plan.png
-python kit/viewer.py examples/minimal/scene.json -o out/minimal.html
-python kit/export_glb.py examples/minimal/scene.json -o out/minimal.glb   # 进 Blender/引擎
+python kit/plan.py   examples/minimal/scene.json -o out/minimal/plan.png
+python kit/viewer.py examples/minimal/scene.json -o out/minimal/viewer.html
+python kit/export_glb.py examples/minimal/scene.json -o out/minimal/model.glb   # 进 Blender/引擎
 ```
 
 有用地红线时可以直接导入：
 
 ```powershell
-python kit/import_site.py 红线.geojson -o out/site.json --name "某地块"
-python kit/plan.py out/site.json -o out/site_plan.png --dims --grid 20
+python kit/import_site.py 红线.geojson -o out/my-site/scene.json --name "某地块"
+python kit/plan.py out/my-site/scene.json -o out/my-site/plan.png --dims --grid 20
 ```
 
 格式见 [`kit/spec.md`](https://github.com/hjg12353/scene-sandbox/blob/main/kit/spec.md)，用法见 [`kit/README.md`](https://github.com/hjg12353/scene-sandbox/blob/main/kit/README.md)，自检 `python kit/selftest.py`。
