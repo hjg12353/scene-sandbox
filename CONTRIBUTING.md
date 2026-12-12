@@ -34,6 +34,11 @@ python kit/selftest.py      # 套件全流程
 - 文件结尾保留换行，换行符 LF（`.editorconfig` / `.gitattributes` 已约束）
 - 不提交 `out/`、`__pycache__`、本机路径、个人邮箱
 
+## 贡献许可
+
+提交 PR 即表示你同意该贡献以 MIT 许可纳入本项目（与项目现有许可一致）。
+If you don't agree, please open an issue instead of a PR.
+
 ## 提交信息
 
 `<类型>: <一句话>`，类型用 `feat / fix / docs / test / chore`。

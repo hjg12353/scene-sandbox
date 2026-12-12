@@ -12,7 +12,7 @@
 
 | 我想… | 从这里开始 |
 |---|---|
-| 直接看效果 | 双击 `dist/site_preview.html`（总图）或 `dist/building_preview.html`（商城） |
+| 直接看效果 | 打开 `index.html`（入口页），或直接双击 `dist/site_preview.html` |
 | 做自己的场景（学校/医院/展馆/园区） | `kit/README.md`：写 `scene.json` → `kit/plan.py` + `kit/viewer.py` |
 | 让 AI 帮我做 | `skills/scene-sandbox/`：自包含 skill，README 见 `skills/README.md` |
 | 进 Blender / 游戏引擎 | `kit/export_glb.py` |
@@ -30,18 +30,30 @@ scene-import 红线.geojson -o out/site.json
 
 ## 安装（给 Agent 用）
 
-```bash
-# DeepSeek Harness（项目级；用户级换成 ~/.dsh/skills/）
-mkdir -p .dsh/skills && cp -r skills/scene-sandbox .dsh/skills/
+skill 的入口是 `SKILL.md`，`kit/` 必须在它能访问到的目录里。
+任何**支持 skills 目录**（`<tool>/skills/<name>/SKILL.md`）的 Agent 都能直接用：
 
-# Claude Code（项目级；用户级换成 ~/.claude/skills/）
-cp -r skills/scene-sandbox .claude/skills/
+| 工具 | 放这里 |
+|---|---|
+| Trae（国内版） | `.trae/skills/` 或 `~/.trae-cn/skills/` |
+| Trae（国际版） | `.trae/skills/` 或 `~/.trae/skills/` |
+| Claude Code | `.claude/skills/` 或 `~/.claude/skills/` |
+| Cursor | `.cursor/skills/` 或 `~/.cursor/skills/` |
+| DSH | `.dsh/skills/` 或 `~/.dsh/skills/` |
+| 其他 | 按该工具文档的 skills / 技能包目录 |
 
-# Cursor
-cp -r skills/scene-sandbox .cursor/skills/
+路径截至 2026-12，各工具可能变，以官方文档为准。DSH 已实测：目录放好即被识别，无需打包。
+
+**不支持 skills 目录的工具**（网页版 AI、知识库类）：把 `SKILL.md` 正文贴进它的
+"规则 / 自定义指令 / 知识库"，并确保 `kit/` 能被它读到——多数网页版做不到，
+那就只能用它看现成的 `dist/*.html`，**不能生成**（生成需要本地 Python + Pillow + numpy）。
+
+也可以直接下载 Release 里的 `scene-sandbox-skill-v0.4.1.zip`（只含 skill，解压即用）：
+
+```powershell
+git clone <repo>            # 或下载 zip
+python tools/build_skill.py # 本地打一个 skill 包到 out/
 ```
-
-DSH 里放好目录即被识别（已实测：本仓库 `.dsh/skills/scene-sandbox` 出现在技能目录，无需打包）。
 
 然后对 Agent 说：「先跑 `python kit/doctor.py`，再按 `SKILL.md` 做一个 <你的场景>」。
 当前版本 **0.4.1**，变更见 [`CHANGELOG.md`](CHANGELOG.md)。
@@ -97,11 +109,14 @@ DSH 里放好目录即被识别（已实测：本仓库 `.dsh/skills/scene-sandb
 ├── plans/                # 方案蓝图 PNG（平面/剖面/指标）
 ├── shots/                # 验收截图
 ├── docs/                 # 文档
-│   ├── 交接文档.md           # 当前状态 / 下一步 / 已知问题
 │   ├── building_schema.md    # 建筑模块 JSON 格式
 │   └── design_review_stage12.md
 ├── kit/vendor/           # three.js r128（打包与内联用；skill 里有独立副本）
-└── legacy/               # 旧版归档（Plotly / 阶段 11，不参与流程）
+├── tests/                # 回归测试（12 项）
+├── index.html            # 入口页（GitHub Pages 用）
+├── PUBLISHING.md         # 发布步骤（Pages / Release / PyPI）
+├── NOTICE / CONTRIBUTING / SECURITY / CODE_OF_CONDUCT
+└── dist/index.html       # 成品入口页（配 GitHub Pages 后可直接点开）
 ```
 
 每个建筑的查看器资源（`app.js`、`template.html`）和 Python 放在同一个包目录里，
@@ -200,6 +215,12 @@ CI 配置在 `.github/workflows/ci.yml`。
 - 目前是**低模、数据驱动**的可视化沙盘，不承载 BIM/IFC 精度；真实模型可另加 glTF 加载。
 - 所有尺寸为方案控制尺寸，施工图阶段需复核。
 - 没有运行时依赖：打开 HTML 不联网、不起服务。
+
+## 再分发
+
+代码以 MIT 授权，可自由使用、修改、分发，**包括商业用途**，仅需保留 `LICENSE` 与 `NOTICE.md`。
+
+如果你用它做了公开的产品、课程或文章，欢迎在 README 里留一个链接回本仓库——不强制，但很感谢。
 
 ## License
 

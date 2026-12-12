@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沙盘搭建 · 一份 JSON → 蓝图 + 可双击的 3D + GLB</title>
+<style>
+  :root{--ink:#17222e;--sub:#5a6875;--line:#e2e8ee;--bg:#f4f7fa;--brand:#2f6b3f;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:1040px;margin:0 auto;padding:56px 24px 80px}
+  h1{font-size:30px;margin:0 0 10px;letter-spacing:.5px}
+  .lead{font-size:16px;color:var(--sub);line-height:1.7;margin:0 0 8px}
+  .tag{display:inline-block;font-size:12px;color:var(--brand);border:1px solid #cfe0d4;background:#eef5f0;
+       padding:3px 10px;border-radius:999px;margin:14px 8px 0 0}
+  h2{font-size:15px;margin:44px 0 14px;color:var(--sub);font-weight:600;letter-spacing:.08em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;
+         text-decoration:none;color:var(--ink);transition:.15s}
+  a.card:hover{border-color:#b9cbd6;box-shadow:0 8px 24px rgba(30,50,70,.08);transform:translateY(-1px)}
+  .card b{display:block;font-size:16px;margin-bottom:6px}
+  .card span{font-size:12.5px;color:var(--sub);line-height:1.6}
+  .meta{margin-top:8px;font-size:12px;color:#8b98a6}
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--sub);line-height:1.8}
+  code{background:#eef2f6;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>沙盘搭建 · 城市综合体三维沙盘</h1>
+  <p class="lead">一份 JSON → 一张蓝图 + 一个能双击打开的沙盘 + 一个 GLB。<br>不装服务、不联网、五年后还能开。</p>
+  <p class="tag">纯离线单文件</p><p class="tag">three.js 内联</p><p class="tag">数据驱动</p><p class="tag">MIT</p>
+
+  <h2>直接看（点开即可，不需要服务器）</h2>
+  <div class="grid">
+    <a class="card" href="dist/site_preview.html">
+      <b>多建筑总图</b>
+      <span>商城 + 体育中心 + 公园广场同场，740×520m</span>
+      <div class="meta">约 1.0 MB · 漫游 / 图层 / 楼层</div>
+    </a>
+    <a class="card" href="dist/building_preview.html">
+      <b>商业综合体</b>
+      <span>地上 3 层 + B1，733 个店铺/车位</span>
+      <div class="meta">分层查看 · 店铺隔断</div>
+    </a>
+    <a class="card" href="dist/sports_preview.html">
+      <b>体育中心</b>
+      <span>400m 八道跑道 + 105×68 足球场 + 四馆</span>
+      <div class="meta">1,502 构件 · draw 196</div>
+    </a>
+    <a class="card" href="dist/park_preview.html">
+      <b>公园 + 活力广场</b>
+      <span>14.7ha · 9 亭 · 滑板场 · 舞台</span>
+      <div class="meta">66.5% 绿化 · draw 138</div>
+    </a>
+  </div>
+
+  <h2>方案图纸</h2>
+  <div class="grid">
+    <a class="card" href="plans/park_plan.png"><b>公园广场蓝图</b><span>平面 / 剖面 / 指标 / 场景</span></a>
+    <a class="card" href="plans/sports_center_plan.png"><b>体育中心蓝图</b><span>场地 / 看台 / 四馆</span></a>
+    <a class="card" href="plans/plan_v3.png"><b>商城四层平面</b><span>业态 / 车位 / 动线</span></a>
+  </div>
+
+  <h2>做自己的场景</h2>
+  <div class="grid">
+    <a class="card" href="kit/README.md"><b>kit 套件</b><span>写 scene.json → 蓝图 + 查看器 + GLB</span></a>
+    <a class="card" href="skills/scene-sandbox/SKILL.md"><b>Agent skill</b><span>给 AI 用：放进 .trae/skills 或 .dsh/skills</span></a>
+    <a class="card" href="docs/项目报告.md"><b>项目报告</b><span>能力边界 / 质量数据 / 分发路径</span></a>
+  </div>
+
+  <footer>
+    代码 MIT（可商用），再分发请保留 <code>LICENSE</code> 与 <code>NOTICE.md</code>（three.js r128）。<br>
+    仓库：<a href="README.md">README</a> · <a href="CHANGELOG.md">CHANGELOG</a> · <a href="CONTRIBUTING.md">CONTRIBUTING</a>
+  </footer>
+</div>
+</body>
+</html>
