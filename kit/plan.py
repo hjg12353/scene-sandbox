@@ -155,7 +155,8 @@ def metrics(data):
     else:
         s = data["scenes"][0]
         rows.append(("场景尺寸", f"{s.get('W', 0):.0f}×{s.get('D', 0):.0f}m"))
-        rows.append(("楼层", len(s.get("floors", []))))
+        if s.get("floors"):
+            rows.append(("楼层", len(s["floors"])))
         prims = len(s.get("primitives", []))
     rows.append(("构件数", prims))
     meta = data.get("meta") or data["scenes"][0].get("meta") or {}

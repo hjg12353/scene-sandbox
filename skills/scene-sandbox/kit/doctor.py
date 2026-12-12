@@ -31,14 +31,20 @@ def main():
     ok &= check("numpy", lambda: __import__("numpy").__version__, "pip install numpy")
 
     def vendor():
-        from paths import vendor as _v
+        try:
+            from .paths import vendor as _v
+        except ImportError:
+            from paths import vendor as _v
         f = _v("package/build/three.min.js")
         return f"{f.stat().st_size // 1024} KB" if f.exists() else (_ for _ in ()).throw(RuntimeError("缺少 three.min.js"))
 
     ok &= check("three.js", vendor, "重新拉取仓库（vendor/ 不能删）")
 
     def examples():
-        from paths import examples as _ex
+        try:
+            from .paths import examples as _ex
+        except ImportError:
+            from paths import examples as _ex
         base = _ex()
         n = len(list(base.glob("*/scene.json")))
         return f"{n} 个示例（{base}）" if n else (_ for _ in ()).throw(RuntimeError("没有示例"))
@@ -47,13 +53,15 @@ def main():
 
     # 实际跑一次最小场景
     def smoke():
-        from paths import examples as _ex
+        try:
+            from .paths import examples as _ex
+        except ImportError:
+            from paths import examples as _ex
         from scene_io import load
         d = load(_ex() / "minimal/scene.json")
         assert d["scenes"], "读不到场景"
         return f"{len(d['scenes'][0].get('primitives', []))} 构件"
 
-    sys.path.insert(0, str(ROOT / "kit"))
     ok &= check("读取 scene.json", smoke, "检查 examples/minimal/scene.json")
 
     print()

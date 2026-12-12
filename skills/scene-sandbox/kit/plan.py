@@ -14,7 +14,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plate import Plate, INK, SUB, MUTED, font  # noqa: E402
+try:  # 包内
+    from .plate import Plate, INK, SUB, MUTED, font
+except ImportError:  # 直接运行脚本
+    from plate import Plate, INK, SUB, MUTED, font
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -23,8 +26,14 @@ DIST = ROOT / "dist"
 C_PLATE = "#eef2e4"
 
 
-from paths import out_dir  # noqa: E402
-from scene_io import load, bounds as scene_bounds  # noqa: E402
+try:  # 包内
+    from .paths import out_dir
+except ImportError:  # 直接运行脚本
+    from paths import out_dir
+try:  # 包内
+    from .scene_io import load, bounds as scene_bounds
+except ImportError:  # 直接运行脚本
+    from scene_io import load, bounds as scene_bounds
 
 
 def _pz(p):
@@ -146,7 +155,8 @@ def metrics(data):
     else:
         s = data["scenes"][0]
         rows.append(("场景尺寸", f"{s.get('W', 0):.0f}×{s.get('D', 0):.0f}m"))
-        rows.append(("楼层", len(s.get("floors", []))))
+        if s.get("floors"):
+            rows.append(("楼层", len(s["floors"])))
         prims = len(s.get("primitives", []))
     rows.append(("构件数", prims))
     meta = data.get("meta") or data["scenes"][0].get("meta") or {}

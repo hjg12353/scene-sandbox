@@ -15,8 +15,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from paths import out_dir, scene_asset, vendor  # noqa: E402
-from scene_io import load  # noqa: E402
+try:  # 包内
+    from .paths import out_dir, scene_asset, vendor
+except ImportError:  # 直接运行脚本
+    from paths import out_dir, scene_asset, vendor
+try:  # 包内
+    from .scene_io import load
+except ImportError:  # 直接运行脚本
+    from scene_io import load
 
 
 _TOKEN = re.compile(r"%%([A-Z_]+)%%")

@@ -24,8 +24,14 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-from paths import out_dir  # noqa: E402
-from scene_io import load  # noqa: E402
+try:  # 包内
+    from .paths import out_dir
+except ImportError:  # 直接运行脚本
+    from paths import out_dir
+try:  # 包内
+    from .scene_io import load
+except ImportError:  # 直接运行脚本
+    from scene_io import load
 
 
 # ---------------------------------------------------------------- 颜色

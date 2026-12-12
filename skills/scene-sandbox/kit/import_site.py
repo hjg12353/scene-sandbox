@@ -17,7 +17,10 @@ import math
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+try:  # 包内
+    from .paths import out_dir
+except ImportError:  # 直接运行脚本
+    from paths import out_dir
 LAT_M = 110540.0
 LON_M = 111320.0
 
