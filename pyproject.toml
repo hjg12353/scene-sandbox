@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scene-kit"
-version = "0.4.2"
+version = "0.4.3"
 description = "一份 JSON → 蓝图 PNG + 离线单文件沙盘 + GLB"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -24,11 +24,10 @@ classifiers = [
 dependencies = ["pillow", "numpy"]
 
 [project.urls]
-# 发布前把 <you>/<repo> 换成实际地址
-Homepage = "https://github.com/your-name/scene-sandbox"
-Documentation = "https://github.com/your-name/scene-sandbox/blob/main/docs/项目报告.md"
-Issues = "https://github.com/your-name/scene-sandbox/issues"
-Changelog = "https://github.com/your-name/scene-sandbox/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/hjg12353/scene-sandbox"
+Documentation = "https://github.com/hjg12353/scene-sandbox/blob/main/docs/项目报告.md"
+Issues = "https://github.com/hjg12353/scene-sandbox/issues"
+Changelog = "https://github.com/hjg12353/scene-sandbox/blob/main/CHANGELOG.md"
 
 [project.scripts]
 scene-doctor = "scene_kit.cli:doctor"

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 0.4.3 — 2026-12-12
+
+- 修正 PyPI 元数据里 `Project-URL` 的占位符（Homepage / Documentation / Issues / Changelog 指向真实仓库）
+
 ## 0.4.2 — 2026-12-12
 
 - README 首屏重写（在线看、安装三条命令、使用场景），PyPI 用绝对链接
