@@ -13,8 +13,8 @@ from viewer_common import FLY_JS
 
 
 def main():
-    three = (ROOT / "vendor/package/build/three.min.js").read_text(encoding="utf-8")
-    orbit = (ROOT / "vendor/package/examples/js/controls/OrbitControls.js").read_text(encoding="utf-8")
+    three = (ROOT / "kit/vendor/package/build/three.min.js").read_text(encoding="utf-8")
+    orbit = (ROOT / "kit/vendor/package/examples/js/controls/OrbitControls.js").read_text(encoding="utf-8")
     data_js = json.dumps(DATA, ensure_ascii=False, separators=(",", ":"))
     html = (TEMPLATE
             .replace("%%THREE%%", three)

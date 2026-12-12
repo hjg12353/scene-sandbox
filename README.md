@@ -100,7 +100,7 @@ DSH 里放好目录即被识别（已实测：本仓库 `.dsh/skills/scene-sandb
 │   ├── 交接文档.md           # 当前状态 / 下一步 / 已知问题
 │   ├── building_schema.md    # 建筑模块 JSON 格式
 │   └── design_review_stage12.md
-├── vendor/               # three.js r128（离线内联用）
+├── kit/vendor/           # three.js r128（打包与内联用；skill 里有独立副本）
 └── legacy/               # 旧版归档（Plotly / 阶段 11，不参与流程）
 ```
 
@@ -193,7 +193,7 @@ CI 配置在 `.github/workflows/ci.yml`。
 | 商城 | 占地 20,000㎡，地上 3 层 + B1，733 店铺/车位 |
 | 体育中心 | 240×160m，400m 八道跑道 + 105×68 足球场，四馆 |
 | 公园 + 广场 | 660×260m（14.7ha），9 亭 + 5 廊架 + 滑板场 + 舞台 |
-| 性能 | 总图约 680 draw call（实例化合批后），软件渲染 ~9s 首屏 |
+| 性能 | 总图约 750 draw call（实例化合批后），软件渲染 ~10s 首屏 |
 
 ## 说明
 

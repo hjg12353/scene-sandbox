@@ -12,8 +12,8 @@ def write_preview(module, filename, title):
     from paths import ROOT, DIST
     from viewer_common import FLY_JS
 
-    three = (ROOT / "vendor/package/build/three.min.js").read_text(encoding="utf-8")
-    orbit = (ROOT / "vendor/package/examples/js/controls/OrbitControls.js").read_text(encoding="utf-8")
+    three = (ROOT / "kit/vendor/package/build/three.min.js").read_text(encoding="utf-8")
+    orbit = (ROOT / "kit/vendor/package/examples/js/controls/OrbitControls.js").read_text(encoding="utf-8")
     data_js = json.dumps(module, ensure_ascii=False, separators=(",", ":"))
     html = (TEMPLATE
             .replace("%%THREE%%", three)

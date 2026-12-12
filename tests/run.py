@@ -171,10 +171,11 @@ def test_vendor_copy():
         return hashlib.sha256(p.read_bytes()).hexdigest()
 
     for rel in ("package/build/three.min.js", "package/examples/js/controls/OrbitControls.js"):
-        a = ROOT / "vendor" / rel
-        b = ROOT / "kit/vendor" / rel
-        assert b.exists(), f"缺少 kit/vendor/{rel}"
-        assert h(a) == h(b), f"kit/vendor/{rel} 与 vendor/{rel} 不一致"
+        a = ROOT / "kit/vendor" / rel
+        b = ROOT / "skills/scene-sandbox/kit/vendor" / rel
+        assert a.exists(), f"缺少 kit/vendor/{rel}"
+        assert b.exists(), f"skill 里缺少 kit/vendor/{rel}"
+        assert h(a) == h(b), f"skill 副本与 kit/vendor/{rel} 不一致"
 
 
 # ---------------------------------------------------------------- 11. 生成
