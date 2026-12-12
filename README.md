@@ -6,7 +6,7 @@
 **在线看效果：** https://hjg12353.github.io/scene-sandbox/
 **下载 / 历史版本：** https://github.com/hjg12353/scene-sandbox/releases
 
-![三栋总图](https://github.com/hjg12353/scene-sandbox/raw/main/shots/site_all.png)
+![三栋总图](https://raw.githubusercontent.com/hjg12353/scene-sandbox/main/shots/site_all.png)
 
 ```bash
 pip install scene-kit
@@ -30,8 +30,8 @@ scene-glb    scene.json -o model.glb     # 进 Blender / 引擎
 | 我想… | 从这里开始 |
 |---|---|
 | 直接看效果 | https://hjg12353.github.io/scene-sandbox/（或本地打开 `index.html`） |
-| 做自己的场景（学校/医院/展馆/园区） | [https://github.com/hjg12353/scene-sandbox/kit](https://github.com/hjg12353/scene-sandbox/blob/main/kit/README.md)：写 `scene.json` → `plan` + `viewer` |
-| 让 AI 帮我做 | [https://github.com/hjg12353/scene-sandbox/skills/scene-sandbox](https://github.com/hjg12353/scene-sandbox/tree/main/skills/scene-sandbox)：自包含 skill |
+| 做自己的场景（学校/医院/展馆/园区） | [kit/README.md](https://github.com/hjg12353/scene-sandbox/blob/main/kit/README.md)：写 `scene.json` → `plan` + `viewer` |
+| 让 AI 帮我做 | [skills/scene-sandbox](https://github.com/hjg12353/scene-sandbox/tree/main/skills/scene-sandbox)：自包含 skill |
 | 进 Blender / 游戏引擎 | `scene-glb scene.json -o model.glb` |
 
 ## 安装（给 Agent 用）
