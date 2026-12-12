@@ -211,6 +211,20 @@ def test_bom_input():
     assert out.exists(), "没有产出 scene.json"
 
 
+# ---------------------------------------------------------------- 14. 输出约定
+def test_output_convention():
+    """文档里的 -o 必须是 out/<场景>/xxx —— out/xxx 会让第二个场景覆盖第一个。"""
+    import re
+    files = ([ROOT / "README.md"] + list((ROOT / "kit").glob("*.md"))
+             + list((ROOT / "skills").rglob("*.md")))
+    bad = []
+    for f in files:
+        for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            for m in re.finditer(r"-o\s+out/([^/\s]+\.(?:png|html|glb|json))", line):
+                bad.append(f"{f.relative_to(ROOT)}:{i} {m.group(0)}")
+    assert not bad, ("以下输出路径不符合 out/<场景>/ 约定：\n  " + "\n  ".join(bad))
+
+
 def main():
     print("回归测试")
     check("校验全部模块", test_validate_all)
@@ -225,6 +239,7 @@ def main():
     check("vendor 副本一致", test_vendor_copy)
     check("skill 与仓库同步", test_skill_sync)
     check("BOM 输入可读", test_bom_input)
+    check("输出路径约定", test_output_convention)
     check("生成器可运行", test_generate)
     print()
     if FAILS:

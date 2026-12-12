@@ -214,7 +214,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(scene, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"[OK] {out}  {W:.0f}×{D:.0f}m · {len(rings)} 个地块 · 用地 {area:,.0f}㎡")
-    print(f"     下一步：python kit/plan.py {out} -o out/{sid}_plan.png")
+    print(f"     下一步：python kit/plan.py {out} -o out/{sid}/plan.png")
     return 0
 
 

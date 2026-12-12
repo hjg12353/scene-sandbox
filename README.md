@@ -118,7 +118,7 @@ python tools/build_skill.py # 本地打一个 skill 包到 out/
 │   ├── building_schema.md    # 建筑模块 JSON 格式
 │   └── design_review_stage12.md
 ├── kit/vendor/           # three.js r128（打包与内联用；skill 里有独立副本）
-├── tests/                # 回归测试（12 项）
+├── tests/                # 回归测试（13 项）
 ├── index.html            # 入口页（GitHub Pages 用）
 ├── PUBLISHING.md         # 发布步骤（Pages / Release / PyPI）
 ├── NOTICE / CONTRIBUTING / SECURITY / CODE_OF_CONDUCT

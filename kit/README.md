@@ -13,7 +13,7 @@
 
 ```bash
 python kit/doctor.py
-python kit/plan.py examples/minimal/scene.json -o out/plan.png
+python kit/plan.py examples/minimal/scene.json -o out/minimal/plan.png
 ```
 
 **pip 安装后：**
@@ -21,7 +21,7 @@ python kit/plan.py examples/minimal/scene.json -o out/plan.png
 ```bash
 pip install .
 scene-doctor
-scene-plan examples/minimal/scene.json -o out/plan.png
+scene-plan examples/minimal/scene.json -o out/minimal/plan.png
 ```
 
 ## 三步上手
@@ -34,10 +34,10 @@ python examples/minimal/make_scene.py
 python kit/validate.py examples/minimal/scene.json
 
 # 3) 出蓝图（--floor 选层，--zmax 做“地面层平面”）
-python kit/plan.py examples/minimal/scene.json -o out/minimal_plan.png
+python kit/plan.py examples/minimal/scene.json -o out/minimal/plan.png
 
 # 4) 出查看器（单文件，离线）
-python kit/viewer.py examples/minimal/scene.json -o out/minimal.html
+python kit/viewer.py examples/minimal/scene.json -o out/minimal/viewer.html
 ```
 
 不想写 Python 也可以直接写 `scene.json`（格式见 [spec.md](spec.md)）。
@@ -60,8 +60,8 @@ kit/
 已有用地边界（GeoJSON 或坐标表）时，先把红线变成场景：
 
 ```bash
-python kit/import_site.py 红线.geojson -o out/site.json --name "某地块"
-python kit/import_site.py 坐标.json   -o out/site.json      # [[x,y],...] 或 [[lon,lat],...]
+python kit/import_site.py 红线.geojson -o out/my-site/scene.json --name "某地块"
+python kit/import_site.py 坐标.json   -o out/my-site/scene.json   # [[x,y],...] 或 [[lon,lat],...]
 ```
 
 - 支持 `FeatureCollection / Feature / Polygon / MultiPolygon`，也支持纯坐标数组
@@ -132,7 +132,7 @@ python tests/run.py        # 仓库回归测试（含方言字段、GLB 面积�
 ## 导出 GLB
 
 ```bash
-python kit/export_glb.py scene.json -o out/scene.glb
+python kit/export_glb.py scene.json -o out/my-site/model.glb
 ```
 
 - 零额外依赖：只用 numpy + 标准库，直接写 glTF 2.0 二进制

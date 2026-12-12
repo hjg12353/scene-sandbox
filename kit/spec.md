@@ -94,7 +94,7 @@
 | `kit/plan.py scene.json --zmax 3` | 做地面层平面（滤掉高处构件） |
 | `kit/viewer.py scene.json` | 单文件离线查看器 |
 | `kit/import_site.py 红线.geojson` | 用地边界 → scene.json |
-| `kit/export_glb.py scene.json -o out/a.glb` | 导出 GLB（Blender/引擎） |
+| `kit/export_glb.py scene.json -o out/my-site/model.glb` | 导出 GLB（Blender/引擎） |
 | `kit/selftest.py` | 全流程自检（可接 CI） |
 
 ## 约定

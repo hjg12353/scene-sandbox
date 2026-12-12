@@ -5,8 +5,8 @@
 ## import_site.py — 红线导入
 
 ```bash
-python kit/import_site.py 用地.geojson -o out/site.json --name "项目名"
-python kit/import_site.py 坐标.json   -o out/site.json
+python kit/import_site.py 用地.geojson -o out/my-site/scene.json --name "项目名"
+python kit/import_site.py 坐标.json   -o out/my-site/scene.json
 ```
 
 | 参数 | 说明 |
@@ -31,7 +31,7 @@ python kit/validate.py scene.json --strict
 ## plan.py — 蓝图
 
 ```bash
-python kit/plan.py scene.json -o out/plan.png
+python kit/plan.py scene.json -o out/my-site/plan.png
 ```
 
 | 参数 | 说明 |
@@ -47,7 +47,7 @@ python kit/plan.py scene.json -o out/plan.png
 ## viewer.py — 离线查看器
 
 ```bash
-python kit/viewer.py scene.json -o out/viewer.html
+python kit/viewer.py scene.json -o out/my-site/viewer.html
 ```
 
 单文件 HTML（three.js 内联），双击可开。支持 scene.json / site.json。
@@ -55,7 +55,7 @@ python kit/viewer.py scene.json -o out/viewer.html
 ## export_glb.py — GLB
 
 ```bash
-python kit/export_glb.py scene.json -o out/scene.glb
+python kit/export_glb.py scene.json -o out/my-site/model.glb
 ```
 
 纯 numpy 实现，零额外依赖。会打印顶点/三角面/材质数。
