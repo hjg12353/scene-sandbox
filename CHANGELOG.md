@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.4.4 — 2026-12-12
+
+- 修复 `scene-import` 不认 UTF-8 BOM 的输入（Windows 记事本 / PowerShell / QGIS 导出的 GeoJSON 常见）
+- 新增 BOM 输入回归测试（第 13 项）
+- README：补两处 PyPI 上会 404 的相对链接；注明 `tools/` 只在源码仓库可用
+
 ## 0.4.3 — 2026-12-12
 
 - 修正 PyPI 元数据里 `Project-URL` 的占位符（Homepage / Documentation / Issues / Changelog 指向真实仓库）

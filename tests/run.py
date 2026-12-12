@@ -5,6 +5,7 @@
 
 不依赖 pytest；每个用例失败都会打印原因并返回非 0，可直接接 CI。
 """
+import codecs
 import json
 import subprocess
 import sys
@@ -193,6 +194,23 @@ def test_generate():
         assert r.returncode == 0, f"{tool} 失败：{r.stderr[-300:]}"
 
 
+# ---------------------------------------------------------------- 13. 编码容错
+def test_bom_input():
+    """带 UTF-8 BOM 的输入必须能读（Windows 记事本 / PowerShell 常见）。
+
+    回归：scene-import 曾只按 utf-8 读，带 BOM 的 GeoJSON 直接报错。
+    """
+    tmp = Path(tempfile.mkdtemp())
+    src = tmp / "bom.geojson"
+    body = ('{"type":"Polygon","coordinates":[[[121.47,31.23],[121.48,31.23],'
+            '[121.48,31.24],[121.47,31.24],[121.47,31.23]]]}')
+    src.write_bytes(codecs.BOM_UTF8 + body.encode("utf-8"))
+    out = tmp / "site.json"
+    r = run(["kit/import_site.py", str(src), "-o", str(out)])
+    assert r.returncode == 0, f"带 BOM 的输入被拒：{(r.stdout or r.stderr).strip()[-200:]}"
+    assert out.exists(), "没有产出 scene.json"
+
+
 def main():
     print("回归测试")
     check("校验全部模块", test_validate_all)
@@ -206,6 +224,7 @@ def main():
     check("产物可复现", test_reproducible)
     check("vendor 副本一致", test_vendor_copy)
     check("skill 与仓库同步", test_skill_sync)
+    check("BOM 输入可读", test_bom_input)
     check("生成器可运行", test_generate)
     print()
     if FAILS:

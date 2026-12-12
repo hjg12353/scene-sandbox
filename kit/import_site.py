@@ -156,7 +156,7 @@ def main():
     if not src.exists():
         print(f"[FAIL] 文件不存在：{src}")
         return 1
-    raw = json.loads(src.read_text(encoding="utf-8"))
+    raw = json.loads(src.read_text(encoding="utf-8-sig"))
 
     rings = rings_of(raw)
     if not rings:

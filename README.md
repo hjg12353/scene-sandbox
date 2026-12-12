@@ -62,7 +62,7 @@ python tools/build_skill.py # 本地打一个 skill 包到 out/
 ```
 
 然后对 Agent 说：「先跑 `python kit/doctor.py`，再按 `SKILL.md` 做一个 <你的场景>」。
-当前版本 **0.4.3**，变更见 [`CHANGELOG.md`](https://github.com/hjg12353/scene-sandbox/blob/main/CHANGELOG.md)。
+当前版本 **0.4.4**，变更见 [`CHANGELOG.md`](https://github.com/hjg12353/scene-sandbox/blob/main/CHANGELOG.md)。
 
 ## 项目概况
 
@@ -143,6 +143,8 @@ python tools/gen_park_plaza.py     # 公园/广场 3D
 python tools/gen_site.py           # 三栋总图（读上面三个模块）
 ```
 
+> 以下命令**只在源码仓库里**能跑（`git clone` 后）；用 `pip install scene-kit` 装的不含 `tools/`，请直接用上面的 `scene-plan` / `scene-viewer` / `scene-glb`。
+>
 > 顺序很重要：三个建筑生成器要在 `gen_site.py` 之前跑，否则总图里的模块不会更新。
 
 生成后直接双击打开：
@@ -172,7 +174,7 @@ python kit/import_site.py 红线.geojson -o out/site.json --name "某地块"
 python kit/plan.py out/site.json -o out/site_plan.png --dims --grid 20
 ```
 
-格式见 [`kit/spec.md`](kit/spec.md)，用法见 [`kit/README.md`](https://github.com/hjg12353/scene-sandbox/blob/main/kit/README.md)，自检 `python kit/selftest.py`。
+格式见 [`kit/spec.md`](https://github.com/hjg12353/scene-sandbox/blob/main/kit/spec.md)，用法见 [`kit/README.md`](https://github.com/hjg12353/scene-sandbox/blob/main/kit/README.md)，自检 `python kit/selftest.py`。
 
 ## 给 Agent 用（skill）
 
@@ -195,7 +197,7 @@ python skills/scene-sandbox/sync_kit.py --check   # 检查 skill 里的 kit 是�
 
 ## 数据格式
 
-见 [`docs/building_schema.md`](docs/building_schema.md)：`primitive` 支持 `box` / `poly` / `cyl` / `ring`，楼层支持 `autoSlab`、`slabRects`、`facades`，构件可带 `layer`（图层）与 `fl`（楼层）。
+见 [`docs/building_schema.md`](https://github.com/hjg12353/scene-sandbox/blob/main/docs/building_schema.md)：`primitive` 支持 `box` / `poly` / `cyl` / `ring`，楼层支持 `autoSlab`、`slabRects`、`facades`，构件可带 `layer`（图层）与 `fl`（楼层）。
 
 ## 测试
 
