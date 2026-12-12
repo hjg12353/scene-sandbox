@@ -2,6 +2,12 @@
 
 > **一份 JSON → 一张蓝图 + 一个能双击打开的沙盘 + 一个 GLB。不装服务、不联网、五年后还能开。**
 
+## 定位
+
+**方案阶段的"可交付沙盘"**：一份 JSON → 蓝图 + 可双击的 3D + GLB。
+
+不是 BIM、不是在线协作平台、不替代专业建模软件——它的价值是**评审前 30 分钟就能拿出一版能看、能改、能发的东西**。
+
 ## 你是哪类用户
 
 | 我想… | 从这里开始 |
@@ -38,7 +44,7 @@ cp -r skills/scene-sandbox .cursor/skills/
 DSH 里放好目录即被识别（已实测：本仓库 `.dsh/skills/scene-sandbox` 出现在技能目录，无需打包）。
 
 然后对 Agent 说：「先跑 `python kit/doctor.py`，再按 `SKILL.md` 做一个 <你的场景>」。
-当前版本 **0.4.0**，变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前版本 **0.4.1**，变更见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ## 项目概况
 
