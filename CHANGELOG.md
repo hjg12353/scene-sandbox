@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 0.4.2 — 2026-12-12
+
+- README 首屏重写（在线看、安装三条命令、使用场景），PyPI 用绝对链接
+- 新增 `.github/workflows/publish.yml`：Release 发布时经 Trusted Publishing 自动上传 PyPI
+
 ## 0.4.1 — 2026-12-12
 
 - 去掉 `kit/__init__.py` 对 `sys.path` 的全局注入，改用相对导入（直接运行脚本时回退）

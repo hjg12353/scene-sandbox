@@ -1,32 +1,38 @@
-# 沙盘搭建 · 城市综合体三维沙盘
+# scene-sandbox · 一份 JSON，出一套能交付的方案沙盘
 
-> **一份 JSON → 一张蓝图 + 一个能双击打开的沙盘 + 一个 GLB。不装服务、不联网、五年后还能开。**
+一份 JSON → 一张蓝图 + 一个双击就能打开的三维沙盘 + 一个 GLB。
+不装服务、不联网、五年后还能打开。
 
-## 定位
+**在线看效果：** https://hjg12353.github.io/scene-sandbox/
+**下载 / 历史版本：** https://github.com/hjg12353/scene-sandbox/releases
 
-**方案阶段的"可交付沙盘"**：一份 JSON → 蓝图 + 可双击的 3D + GLB。
+![三栋总图](https://github.com/hjg12353/scene-sandbox/raw/main/shots/site_all.png)
 
-不是 BIM、不是在线协作平台、不替代专业建模软件——它的价值是**评审前 30 分钟就能拿出一版能看、能改、能发的东西**。
+```bash
+pip install scene-kit
+scene-plan   scene.json -o plan.png      # 蓝图
+scene-viewer scene.json -o viewer.html   # 可双击的 3D
+scene-glb    scene.json -o model.glb     # 进 Blender / 引擎
+```
+
+## 什么时候用得上
+
+评审前 30 分钟要拿出一版能看的方案；甲方不想装软件；要把模型发给别人，
+对方双击就能打开；方案要进 Blender 出一张效果图。这些场景用 BIM 太重，用截图太假。
+
+## 它不做什么
+
+不做 BIM、不做在线协作、不替代专业建模。它的目标只有一个：
+**让还没有三维模型的方案，先在浏览器里立起来。**
 
 ## 你是哪类用户
 
 | 我想… | 从这里开始 |
 |---|---|
-| 直接看效果 | 打开 `index.html`（入口页），或直接双击 `dist/site_preview.html` |
-| 做自己的场景（学校/医院/展馆/园区） | `kit/README.md`：写 `scene.json` → `kit/plan.py` + `kit/viewer.py` |
-| 让 AI 帮我做 | `skills/scene-sandbox/`：自包含 skill，README 见 `skills/README.md` |
-| 进 Blender / 游戏引擎 | `kit/export_glb.py` |
-
-## 安装（命令行）
-
-```bash
-pip install .            # 本地安装（需要 pillow + numpy）
-scene-doctor             # 环境自检
-scene-plan   scene.json -o out/plan.png
-scene-viewer scene.json -o out/viewer.html
-scene-glb    scene.json -o out/model.glb
-scene-import 红线.geojson -o out/site.json
-```
+| 直接看效果 | https://hjg12353.github.io/scene-sandbox/（或本地打开 `index.html`） |
+| 做自己的场景（学校/医院/展馆/园区） | [https://github.com/hjg12353/scene-sandbox/kit](https://github.com/hjg12353/scene-sandbox/blob/main/kit/README.md)：写 `scene.json` → `plan` + `viewer` |
+| 让 AI 帮我做 | [https://github.com/hjg12353/scene-sandbox/skills/scene-sandbox](https://github.com/hjg12353/scene-sandbox/tree/main/skills/scene-sandbox)：自包含 skill |
+| 进 Blender / 游戏引擎 | `scene-glb scene.json -o model.glb` |
 
 ## 安装（给 Agent 用）
 
@@ -48,7 +54,7 @@ skill 的入口是 `SKILL.md`，`kit/` 必须在它能访问到的目录里。
 "规则 / 自定义指令 / 知识库"，并确保 `kit/` 能被它读到——多数网页版做不到，
 那就只能用它看现成的 `dist/*.html`，**不能生成**（生成需要本地 Python + Pillow + numpy）。
 
-也可以直接下载 Release 里的 `scene-sandbox-skill-v0.4.1.zip`（只含 skill，解压即用）：
+也可以直接下载 Release 里的 `scene-sandbox-skill-v*.zip`（只含 skill，解压即用）：
 
 ```powershell
 git clone <repo>            # 或下载 zip
@@ -56,11 +62,11 @@ python tools/build_skill.py # 本地打一个 skill 包到 out/
 ```
 
 然后对 Agent 说：「先跑 `python kit/doctor.py`，再按 `SKILL.md` 做一个 <你的场景>」。
-当前版本 **0.4.1**，变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前版本 **0.4.2**，变更见 [`CHANGELOG.md`](https://github.com/hjg12353/scene-sandbox/blob/main/CHANGELOG.md)。
 
 ## 项目概况
 
-> 完整现状、质量数据、已知限制、分发路径见 [`docs/项目报告.md`](docs/项目报告.md)。
+> 完整现状、质量数据、已知限制、分发路径见 [`docs/项目报告.md`](https://github.com/hjg12353/scene-sandbox/blob/main/docs/项目报告.md)。
 
 
 一个**纯离线、单文件、数据驱动**的城市综合体三维沙盘：商业综合体 + 体育中心 + 公园/活力广场，以及一张把三栋放在一起的多建筑总图。
@@ -166,7 +172,7 @@ python kit/import_site.py 红线.geojson -o out/site.json --name "某地块"
 python kit/plan.py out/site.json -o out/site_plan.png --dims --grid 20
 ```
 
-格式见 [`kit/spec.md`](kit/spec.md)，用法见 [`kit/README.md`](kit/README.md)，自检 `python kit/selftest.py`。
+格式见 [`kit/spec.md`](kit/spec.md)，用法见 [`kit/README.md`](https://github.com/hjg12353/scene-sandbox/blob/main/kit/README.md)，自检 `python kit/selftest.py`。
 
 ## 给 Agent 用（skill）
 
@@ -224,4 +230,4 @@ CI 配置在 `.github/workflows/ci.yml`。
 
 ## License
 
-代码：[MIT](LICENSE)。第三方组件（three.js r128，MIT）声明见 [NOTICE.md](NOTICE.md)。案例内容（蓝图、截图、方案数据）建议单独标注 CC BY-NC 4.0。
+代码：[MIT](https://github.com/hjg12353/scene-sandbox/blob/main/LICENSE)。第三方组件（three.js r128，MIT）声明见 [NOTICE.md](https://github.com/hjg12353/scene-sandbox/blob/main/NOTICE.md)。案例内容（蓝图、截图、方案数据）建议单独标注 CC BY-NC 4.0。
